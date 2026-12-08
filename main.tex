@@ -1,0 +1,104 @@
+% !TeX program = xelatex
+% ElegantBook v4.7; class distributed unmodified under LPPL 1.3c or later.
+\providecommand{\IfDocumentMetadataT}[1]{\IfDocumentMetadataTF{#1}{}}
+% Compatibility for untagged PDFs on pre-2025 LaTeX kernels with newer tcolorbox.
+% Modern kernels already define these commands; providecommand leaves them intact.
+\providecommand{\NewStructureName}[1]{}
+\providecommand{\AssignStructureRole}[2]{}
+\providecommand{\UseStructureName}[1]{#1}
+\providecommand{\NewTaggingSocket}[2]{}
+\providecommand{\NewTaggingSocketPlug}[3]{}
+\providecommand{\AssignTaggingSocketPlug}[2]{}
+\PassOptionsToPackage{fontset=fandol}{ctex}
+\documentclass[lang=cn,11pt,scheme=chinese,color=blue,math=cm,bibend=bibtex]{elegantbook}
+\usepackage{array,needspace,pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.markings}
+\geometry{a4paper,margin=2.2cm,headheight=18pt,headsep=7mm,footskip=10mm}
+\definecolor{bookblue}{HTML}{194C64}
+\colorlet{structurecolor}{bookblue}
+\colorlet{coverlinecolor}{bookblue}
+\hypersetup{pdftitle={信号与系统习题解答合集：第二章至第七章},
+ pdfauthor={},pdfsubject={114道习题的推导、解答与图示},
+ pdfkeywords={信号与系统,习题解答,ElegantBook},linkcolor=bookblue,urlcolor=bookblue,
+ bookmarksopenlevel=0}
+\pdfstringdefDisableCommands{\def\quad{ }\def\dd{d}\def\Sa{Sa}\def\PV{PV}}
+\setlength{\parskip}{0.25em}
+\setlength{\emergencystretch}{3em}
+\raggedbottom
+\allowdisplaybreaks
+\AtBeginDocument{\setlength{\abovedisplayskip}{7pt}\setlength{\belowdisplayskip}{7pt}
+ \setlength{\abovedisplayshortskip}{4pt}\setlength{\belowdisplayshortskip}{4pt}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\zi}{\mathrm{zi}}
+\newcommand{\zs}{\mathrm{zs}}
+\newcommand{\Sa}{\operatorname{Sa}}
+\newcommand{\PV}{\operatorname{PV}}
+\newcommand{\FT}{\mathcal F}
+\newcommand{\rect}{\operatorname{rect}}
+\renewcommand{\thesection}{\thechapter-\arabic{section}}
+\newcommand{\exerciseentry}[2]{\ifstrequal{#1}{7-16}{\clearpage}{}\Needspace{7\baselineskip}\section{#2}\label{exercise:#1}}
+\newcommand{\subq}[1]{\par\Needspace{4\baselineskip}\medskip\noindent\textbf{（#1）}\ }
+\tikzset{>=Latex,block/.style={draw,minimum height=9mm,minimum width=16mm,fill=blue!3},
+ summer/.style={draw,circle,minimum size=7mm,inner sep=0pt},
+ dot/.style={circle,fill,inner sep=1.5pt},
+ flow/.style={thick,postaction={decorate},decoration={markings,mark=at position .55 with {\arrow{Latex}}}}}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{1}
+\setlength{\cftbeforechapskip}{1em}
+\setlength{\cftbeforesecskip}{1.5pt}
+\renewcommand{\sectionmark}[1]{\markright{习题\thesection}}
+\fancyhead[L]{\small\color{structurecolor}\leftmark}
+\fancyhead[R]{\small\color{structurecolor}\rightmark}
+\fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\renewcommand{\headrule}{}\fancyfoot[C]{\small\color{structurecolor}\thepage}}
+\title{信号与系统\\习题解答合集}
+\subtitle{第二章至第七章 · 114 道习题}
+\author{}
+\date{2026年10月27日}
+\version{合订本 1.0}
+\extrainfo{从信号与系统的基本概念，到时域、频域与变换域分析。}
+\cover{images/cover.png}
+\begin{document}
+\maketitle
+\frontmatter
+\hypersetup{pageanchor=true}
+\chapter*{编者说明}
+\addcontentsline{toc}{chapter}{编者说明}
+本书将已有的第二章至第七章习题解答合并为一册，共114道习题。
+章节编号与题号沿用原教材，便于对照；每章开头保留该章的符号约定、解题方法与题面说明。
+\begin{center}
+\begin{tabular}{clcr}
+\toprule
+章节 & 内容 & 题号范围 & 题数\\
+\midrule
+第二章 & 信号 & 2-1至2-11 & 11\\
+第三章 & 系统 & 3-1至3-15 & 15\\
+第四章 & 线性时不变系统的时域分析 & 4-1至4-31 & 31\\
+第五章 & 连续时间系统的傅里叶分析 & 5-1至5-23 & 23\\
+第六章 & 连续时间系统的$s$域分析 & 6-1至6-18 & 18\\
+第七章 & 离散时间系统的$z$域分析 & 7-1至7-16 & 16\\
+\bottomrule
+\end{tabular}
+\end{center}
+\paragraph{阅读与检索}
+目录按章、题两级组织，可点击跳转；PDF书签也可直接定位。
+第四章题4-2保留零输入与零状态响应合成的方法，题4-11保留奇异项匹配与跳变量法。
+连续时间与离散时间的端点约定、变换归一化和收敛域条件，分别在相关章节与习题中说明。
+\paragraph{内容来源}
+本书汇编自此前整理的六份章节解答，保留已有推导、结果、图示与特别说明。
+此次工作统一文档结构与版式；各章原始文件仍独立保留。
+\paragraph{模板与许可}
+采用\href{https://github.com/ElegantLaTeX/ElegantBook}{ElegantBook} v4.7书籍模板。
+模板由ElegantLaTeX项目提供，依据\LaTeX{} Project Public License 1.3c或更高版本发布；
+随附源码保留未经修改的类文件、上游版本信息与许可证。
+模板也可在\href{https://ctan.org/pkg/elegantbook}{CTAN}查阅。
+\tableofcontents
+\mainmatter
+\setcounter{chapter}{1}
+\input{chapters/chapter-2}
+\input{chapters/chapter-3}
+\input{chapters/chapter-4}
+\input{chapters/chapter-5}
+\input{chapters/chapter-6}
+\input{chapters/chapter-7}
+\end{document}

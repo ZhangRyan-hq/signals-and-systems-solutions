@@ -1,0 +1,50 @@
+[
+  {
+    "chapter": 2,
+    "title": "信号",
+    "exercises": 11,
+    "source": "第二章习题解答/main.tex",
+    "sha256": "c34b8032631321391e3c0d9b649b6bd4365548af41b04e1918646863239cb505",
+    "solution_sha256": "a2afc4bdf69045175750afe99f98dc8eb7f970ea78fcbd8b78a3c9a292bec159"
+  },
+  {
+    "chapter": 3,
+    "title": "系统",
+    "exercises": 15,
+    "source": "第三章习题解答/main.tex",
+    "sha256": "6803dc5c09c0c837216d4f1687dd24a5cd2f1b72091152b8294794fbf3f89175",
+    "solution_sha256": "c2a05cb57091053bc29952c05d5ecb7f3d8d81fc6208889cd5372e9a46a3152f"
+  },
+  {
+    "chapter": 4,
+    "title": "线性时不变系统的时域分析",
+    "exercises": 31,
+    "source": "第四章习题解答/main.tex",
+    "sha256": "43601dd59319eec354d9969a1cefff15de6d41027f646d3d528518c57c41b254",
+    "solution_sha256": "8eb605ec5aa8807f29dcd11a3099653765e040f25903605618dc02e5b6c31e06"
+  },
+  {
+    "chapter": 5,
+    "title": "连续时间系统的傅里叶分析",
+    "exercises": 23,
+    "source": "第五章习题解答/main.tex",
+    "sha256": "61d0f1b03c85b28549813aa14cbb63373d1d86147a626e69de419004d3ab64b4",
+    "solution_sha256": "366955ef8dbb8290a4a476c259c3ec4b516f94c36ead469e903a24d98449f5b6"
+  },
+  {
+    "chapter": 6,
+    "title": "连续时间系统的 $s$ 域分析",
+    "exercises": 18,
+    "source": "第六章习题解答/main.tex",
+    "sha256": "f55778195ff1019da824564f272d4b054e43ea535f8295cea79c9960df39f150",
+    "solution_sha256": "b31d4dde6602535c6b05eef450b01a9c571b57ea6e48c2ac0e8d5b2b74bcd8d0"
+  },
+  {
+    "chapter": 7,
+    "title": "离散时间系统的 $z$ 域分析",
+    "exercises": 16,
+    "source": "第七章习题解答/main.tex",
+    "sha256": "43afc81bfa0ee76a6c3369e3990d3d445a7859c79bdde7398d9f9a1e5c336006",
+    "solution_sha256": "760ab0c0c9cbbddfb481f1894d418ae9c00f43a7e902eb743b63a8c13614461d"
+  }
+]

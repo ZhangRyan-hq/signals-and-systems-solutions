@@ -1,0 +1,624 @@
+% Adapted layout from 第三章习题解答/main.tex; solution text preserved.
+\begingroup
+\chapter{系统}
+\noindent 本文覆盖题3-1至3-15，包含判断依据、方程推导、传输算子、梅森公式及系统结构图。
+\paragraph{符号约定}
+连续时间微分算子为$p=\dd/\dd t$，$p^{-1}$表示积分器；
+离散时间移位算子为$Ex(n)=x(n+1)$，$E^{-1}x(n)=x(n-1)$。
+题3-11(b)中的$D$表示单位延时，即$D=E^{-1}$。
+传输算子描述零状态输入输出关系；非零初始状态应另行指定。
+本文直接使用微分、差分及算子代数，不依赖拉普拉斯变换求解。
+\paragraph{线性与时不变性的判据}
+完全响应含初始状态时，线性要求对“输入与初始状态”同时满足叠加：
+\[
+\mathcal T[ax_1+bx_2,\,a\xi_1+b\xi_2]
+=a\mathcal T[x_1,\xi_1]+b\mathcal T[x_2,\xi_2].
+\]
+时不变性按系统规律判断，即整体平移输入、输出以及相应初始时刻后，方程不变。
+固定一个非零初始状态后，输入到完全响应的映射可能是仿射映射，不能据此把线性系统判为非线性。
+稳定性统一指有界输入有界输出（BIBO）稳定性。
+\paragraph{题面中需要补充的约定}
+题3-4(6)的$x(n/2)$在奇数$n$处没有直接定义，本文按通常的二倍插零扩展解释，并注明其逆系统。
+题3-10采用每个计数时刻完成繁殖、死亡与注入后计数的约定；粒子在满5秒时完成该次繁殖后死亡。
+具体的年龄分组及时间下标在题内说明。
+\clearpage
+\exerciseentry{3-1}{含初始状态的连续时间系统：线性判断}
+记初始状态为$\xi=y(0_-)$，把完全响应写成$\mathcal T[x,\xi]$。
+\subq{1}$y(t)=e^{-t}\xi+\sin t\,x(t)$。
+因为
+\[
+\begin{aligned}
+\mathcal T[ax_1+bx_2,a\xi_1+b\xi_2]
+&=e^{-t}(a\xi_1+b\xi_2)+\sin t\,[ax_1(t)+bx_2(t)]\\
+&=a\mathcal T[x_1,\xi_1]+b\mathcal T[x_2,\xi_2],
+\end{aligned}
+\]
+故为\textbf{线性系统}。$\sin t$虽随时间变化，但不破坏线性。
+\subq{2}$y(t)=x(t)\xi+\sin t\,x(t)$。
+输入与初始状态相乘，联合缩放时
+\[
+\mathcal T[ax,a\xi]=a^2x(t)\xi+a\sin t\,x(t),
+\]
+一般不等于$a\mathcal T[x,\xi]$，所以是\textbf{非线性系统}。
+例如$x(t)=1,\xi=1,a=2$时，两者分别为$4+2\sin t$和$2+2\sin t$。
+这里即使固定$\xi$后对$x$是线性的，也不能替代题目要求的联合线性判断。
+\subq{3}$y(t)=e^{-t}\xi+x^2(t)$。
+取$\xi=0$，则$\mathcal T[2x,0]=4x^2(t)\ne2\mathcal T[x,0]$，故为\textbf{非线性系统}。
+\[
+\boxed{\text{(1)线性；(2)非线性；(3)非线性。}}
+\]
+
+\exerciseentry{3-2}{含初始状态的离散时间系统：线性判断}
+记$\xi=y(-1)$。
+\subq{1}$y(n)=2\xi+nx(n)$。
+\[
+2(a\xi_1+b\xi_2)+n[ax_1(n)+bx_2(n)]
+=a[2\xi_1+nx_1(n)]+b[2\xi_2+nx_2(n)].
+\]
+故为\textbf{线性系统}。$n$只是随时间变化的系数，并不是对信号取非线性运算。
+\subq{2}$y(n)=\xi+3x(n)$。
+初始状态项和输入项都是一次项，直接满足上述联合叠加关系，故为\textbf{线性系统}。
+\[
+\boxed{\text{(1)、(2)均为线性系统。}}
+\]
+
+\exerciseentry{3-3}{线性与时不变性}
+\subq{1}$y'(t)+3y(t)=x'(t)+x(t)$。
+输入、输出及其导数均为一次项，无额外独立项，故线性。
+令$\widetilde x(t)=x(t-t_0),\widetilde y(t)=y(t-t_0)$，仍满足同一方程，故时不变。
+\[
+\boxed{\text{线性、时不变。}}
+\]
+\subq{2}$y''(t)+5y'(t)+6y(t)=x(t)+2$。
+记左侧算子为$L$。若$Ly_1=x_1+2$、$Ly_2=x_2+2$，则
+\[
+L(y_1+y_2)=x_1+x_2+4,
+\]
+不等于输入$x_1+x_2$所要求的$x_1+x_2+2$，故不满足可加性。
+但时间平移不会改变常数$2$，所以方程仍保持不变。
+\[
+\boxed{\text{非线性（更准确说是仿射）、时不变。}}
+\]
+\subq{3}$y(n)+4y(n-1)=x(n)-x(n-1)$。
+各项线性且系数为常数；把$n$统一换成$n-n_0$后形式不变。
+\[
+\boxed{\text{线性、时不变。}}
+\]
+\subq{4}$y(n)+2y(n-1)+3y(n-2)=nx(n)$。
+仍满足叠加，故线性。若原输出平移为$\widetilde y(n)=y(n-n_0)$，则其左侧等于
+\[
+(n-n_0)x(n-n_0),
+\]
+而输入$x(n-n_0)$直接作用于原系统时，右侧应为$nx(n-n_0)$。
+两者一般不同，故时变。
+\[
+\boxed{\text{线性、时变。}}
+\]
+\begin{center}
+\begin{tabular}{ccc}\toprule
+小题 & 线性判断 & 时不变性判断\\\midrule
+(1)&线性&时不变\\
+(2)&非线性（仿射）&时不变\\
+(3)&线性&时不变\\
+(4)&线性&时变\\\bottomrule
+\end{tabular}
+\end{center}
+\noindent\textbf{注意：}“方程对$x,y$只出现一次项”还不够；独立常数项$2$也会使输入输出映射不满足线性。
+
+\exerciseentry{3-4}{可逆性与逆系统}
+可逆的关键是不同输入不能产生相同输出；逆系统允许是非因果的。
+\subq{1}$y(t)=\frac13x(t-4)$。
+把$t$换成$t+4$，得到
+\[
+\boxed{x(t)=3y(t+4).}
+\]
+因此\textbf{可逆}，逆系统是提前4秒后放大3倍。
+\subq{2}$y(t)=2x'(t)$。
+输入$x_1(t)=0$与$x_2(t)=1$不同，却都产生$y(t)=0$，故在未限制输入常数分量时\textbf{不可逆}。
+由输出积分只能得到
+\[
+x(t)=\tfrac12\int_{t_0}^{t}y(\tau)\,\dd\tau+C,
+\]
+常数$C$不能仅由输出确定。若额外给定$x(t_0)$，才可在该受限输入类上恢复输入。
+\subq{3}$y(t)=\int_{-\infty}^{t}x(\tau)\,\dd\tau$。
+在积分存在的输入类上，由微积分基本定理有
+\[
+\boxed{x(t)=y'(t).}
+\]
+故\textbf{可逆}。普通函数在几乎处处意义下恢复；含冲激时可按广义函数导数理解。
+\subq{4}$y(t)=x(3t)$。
+连续时间轴的每一点均保留，只改变时间尺度，故\textbf{可逆}，
+\[
+\boxed{x(t)=y(t/3).}
+\]
+\subq{5}$y(n)=x(3n)$。
+只保留下标为3的整数倍的样值，其他样值丢失。
+例如$x_1(n)=0$与$x_2(n)=\delta(n-1)$均产生全零输出，因此\textbf{不可逆}。
+\subq{6}$y(n)=x(n/2)$。
+离散序列只在整数下标上定义，严格说，题式需要说明奇数$n$处如何取值。
+按通常的二倍插零扩展约定，
+\[
+y(n)=\begin{cases}x(n/2),&n\text{为偶数},\\0,&n\text{为奇数},\end{cases}
+\]
+所有输入样值均保留在输出的偶数位置，故\textbf{可逆}，逆系统为
+\[
+\boxed{x(n)=y(2n).}
+\]
+这是在原系统输出集合上的逆：抽取偶数位置后能恢复任意原输入，
+但对任意含非零奇数样值的序列，先抽取再插零不一定恢复该序列。
+
+\exerciseentry{3-5}{利用线性和时不变性求输出}
+题图中$x_1(t)=u(t)-u(t-1)$，其输出是支撑于$[0,2]$、在$t=1$处峰值为1的三角波。
+输入$x_2(t)=u(t)-u(t-3)$可分解为三个相邻矩形脉冲：
+\[
+x_2(t)=x_1(t)+x_1(t-1)+x_1(t-2).
+\]
+由零状态LTI系统的叠加性与时不变性，
+\[
+y_2(t)=y_1(t)+y_1(t-1)+y_1(t-2).
+\]
+分段相加得
+\[
+\boxed{y_2(t)=\begin{cases}
+0,&t<0,\\t,&0\le t<1,\\1,&1\le t<3,\\4-t,&3\le t<4,\\0,&t\ge4.
+\end{cases}}
+\]
+也可记$r(t)=tu(t)$，写成$y_2(t)=r(t)-r(t-1)-r(t-3)+r(t-4)$。
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=11cm,height=3.5cm,axis lines=middle,axis on top=true,
+ xmin=-.6,xmax=4.8,ymin=-.15,ymax=1.4,xtick={0,1,2,3,4},ytick={1},
+ xlabel={$t$},ylabel={$y_2(t)$},clip=false]
+\addplot[blue!70!black,very thick] coordinates {(-.5,0)(0,0)(1,1)(3,1)(4,0)(4.6,0)};
+\addplot[dashed,gray] coordinates {(1,0)(1,1)};
+\addplot[dashed,gray] coordinates {(3,0)(3,1)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+\exerciseentry{3-6}{因果性与BIBO稳定性}
+\subq{1}$y_{\mathrm{zs}}(t)=x'(t)$。
+在可微输入类上，导数可由左侧极限
+\[
+x'(t)=\lim_{h\to0^+}\frac{x(t)-x(t-h)}h
+\]
+确定，不需要未来输入，故\textbf{因果}。
+但有界输入$x(t)=\sin(t^2)$对应$y(t)=2t\cos(t^2)$，其幅度无界，故\textbf{不稳定}。
+理想微分器的因果性与其物理实现难度是不同问题。
+\subq{2}$y_{\mathrm{zs}}(t)=x(-t)$。
+例如$t=-1$时输出取决于未来时刻$t=1$的输入，故\textbf{非因果}。
+若$|x(t)|\le M$，则$|x(-t)|\le M$，故\textbf{稳定}。
+\subq{3}$y(n)=x(n)x(n-1)$。
+只涉及现在与过去的输入，故\textbf{因果}。若$|x(n)|\le M$，则
+$|y(n)|\le M^2$，故\textbf{稳定}。
+\subq{4}$y_{\mathrm{zs}}(n)=\sum_{i=0}^{n}x(i)$（$n\ge0$）。
+只累加到当前时刻，故\textbf{因果}。取有界输入$x(n)=u(n)$，输出为$n+1$，随$n$无界，故\textbf{不稳定}。
+
+\exerciseentry{3-7}{RLC电路的微分方程}
+电路为电压源$u_s(t)$串联电感$L$，随后连接$R$与$C$的并联支路。
+电感电流$i_L$流向并联节点，电容电压$u_C$以上端为正。
+由节点电流定律与回路电压定律，
+\[
+\boxed{i_L=\frac{u_C}{R}+C\frac{\dd u_C}{\dd t}},\qquad
+\boxed{u_s=L\frac{\dd i_L}{\dd t}+u_C}.
+\]
+\subq{1}以$u_C(t)$为响应。
+对第一式求导，代入第二式，得
+\[
+u_s=L\left(\frac1R u_C'+Cu_C''\right)+u_C.
+\]
+因此
+\[
+\boxed{LCu_C''(t)+\frac LR u_C'(t)+u_C(t)=u_s(t).}
+\]
+\subq{2}以$i_L(t)$为响应。
+由$u_C=u_s-Li_L'$及$u_C'=u_s'-Li_L''$代入节点方程，
+\[
+i_L=\frac{u_s-Li_L'}R+C(u_s'-Li_L'').
+\]
+整理得
+\[
+\boxed{LCi_L''(t)+\frac LR i_L'(t)+i_L(t)
+=C u_s'(t)+\frac1R u_s(t).}
+\]
+上述方程给出系统规律；求具体完全响应时，还需要$i_L$和$u_C$的初始储能条件。
+
+\exerciseentry{3-8}{电阻梯形网络的差分方程}
+每一段串联电阻为$R_1$，节点至地的并联电阻为$R_2$。
+在内部节点$n$（$1\le n\le N-1$）列KCL：
+\[
+\frac{u(n)-u(n-1)}{R_1}+\frac{u(n)-u(n+1)}{R_1}+\frac{u(n)}{R_2}=0.
+\]
+乘以$R_1$并整理，得到
+\[
+\boxed{u(n+1)-\left(2+\frac{R_1}{R_2}\right)u(n)+u(n-1)=0,\quad1\le n\le N-1.}
+\]
+边界条件为
+\[
+\boxed{u(0)=u_s(t),\qquad u(N)=0.}
+\]
+等价的后向形式为
+\[
+u(n)-\left(2+\frac{R_1}{R_2}\right)u(n-1)+u(n-2)=0,\quad2\le n\le N.
+\]
+这里$n$表示\textbf{空间节点编号}，不是时间下标；对每个固定$t$，节点电压满足上述差分关系。
+
+\exerciseentry{3-9}{汉诺塔的差分方程}
+题目中的移动次数按完成任务的\textbf{最少次数}理解，记为$y(n)$。
+要把$n$个圆盘从A移到C，必须先把上面的$n-1$个盘移到B，再把最大盘移到C，最后把$n-1$个盘从B移到C。
+三部分最少次数分别为$y(n-1),1,y(n-1)$，且该步骤可以实现，所以
+\[
+\boxed{y(n)=2y(n-1)+1,\quad n\ge1;\qquad y(0)=0.}
+\]
+令$z(n)=y(n)+1$，则$z(n)=2z(n-1)$、$z(0)=1$，于是
+\[
+\boxed{y(n)=2^n-1.}
+\]
+检验：$y(1)=1$、$y(2)=3$、$y(3)=7$。
+若允许任意多余的往返操作，移动次数并不唯一；上述递推对应最优策略。
+
+\exerciseentry{3-10}{粒子繁殖模型的差分方程}
+\paragraph{计数约定}
+以离散时刻$n$的更新完成后为计数点，$x(n)$表示本次注入量，$y(n)$为此时总数。
+每次更新，上一时刻的每个粒子产生一个新粒子，再移去到寿命的旧粒子，最后注入$x(n)$。
+因此本次注入的粒子从下一次更新起参加繁殖。初始空反应器对应$n<0$时所有数量为零。
+\subq{1}不考虑粒子死亡。
+上一时刻的$y(n-1)$个粒子变为$2y(n-1)$个，再加上本次注入量，故
+\[
+\boxed{y(n)-2y(n-1)=x(n).}
+\]
+若初始为空，则$y(-1)=0$，并有
+\[
+y(n)=\sum_{k=0}^{n}2^{n-k}x(k),\qquad n\ge0.
+\]
+\subq{2}旧粒子保留，寿命为5秒。
+必须按\textbf{粒子的出生时间}计算死亡，不能把全部粒子的年龄在每次繁殖时重置。
+设$b(n)$为第$n$次更新中新出生和新注入的粒子总数。按上述约定，
+\[
+b(n)=y(n-1)+x(n).
+\]
+第$n-5$次产生的粒子在第$n$次完成最后一次繁殖后死亡，故当前保留的五个年龄组为
+\[
+y(n)=b(n)+b(n-1)+b(n-2)+b(n-3)+b(n-4).
+\]
+代入$b$，得一个直接的五阶差分方程：
+\[
+\boxed{y(n)-\sum_{k=1}^{5}y(n-k)=\sum_{k=0}^{4}x(n-k).}
+\]
+也可由“原总数$+$新生数$+$注入数$-$死亡数”写成
+\[
+y(n)=2y(n-1)+x(n)-b(n-5),
+\]
+再代入$b(n-5)=y(n-6)+x(n-5)$，得到较紧凑的形式
+\[
+\boxed{y(n)-2y(n-1)+y(n-6)=x(n)-x(n-5).}
+\]
+两种形式在相容的历史条件下等价。事实上，设
+\[
+Q(n)=y(n)-\sum_{k=1}^{5}y(n-k)-\sum_{k=0}^{4}x(n-k),
+\]
+后一式给出$Q(n)=Q(n-1)$；要与年龄分组模型完全一致，还必须有$Q=0$，
+不能把高阶形式的初始值任意独立指定。初始为空时此条件自动满足。
+\paragraph{检查}
+只在$n=0$注入一个粒子，即$x(n)=\delta(n)$，则
+\[
+\begin{array}{c|rrrrrrrr}
+n&0&1&2&3&4&5&6&7\\\hline
+y(n)&1&2&4&8&16&31&61&120
+\end{array}
+\]
+在$n=5$时，原始粒子寿命届满，因此总数为$2\times16-1=31$。
+\paragraph{时间约定的影响}
+若把$x(n)$定义为某一秒\emph{开始}时注入、$y(n)$定义为该秒\emph{结束}时总数，
+并让这批粒子在同一秒末已繁殖一次，则(1)相应变为$y(n)=2y(n-1)+2x(n)$。
+若规定寿命满5秒的粒子先死亡、不参加该次繁殖，则(2)也会改变：
+此时$b(n)=y(n-1)-b(n-5)+x(n)$，
+\[
+y(n)=\sum_{k=1}^{4}y(n-k)+\sum_{k=0}^{4}x(n-k).
+\]
+因此使用答案时应同时保留计数和死亡顺序；本文主要答案采用开头明确的约定。
+
+\exerciseentry{3-11}{由方框图或信号流图求传输算子和方程}
+以下按零状态关系消去内部变量，连续时间使用$p$，离散时间使用$E$，并记$D=E^{-1}$。
+\subq{a}两个反馈支路并联。
+设上、下支路加法器输出分别为$v_1(n),v_2(n)$。由图中反馈符号，
+\[
+v_1=x-Dv_1,\qquad v_2=x-4Dv_2,\qquad y=-v_1+3v_2.
+\]
+因此
+\[
+H(E)=-\frac1{1+E^{-1}}+\frac3{1+4E^{-1}}
+=\boxed{\frac{2E^2-E}{E^2+5E+4}}.
+\]
+对应差分方程为
+\[
+\boxed{y(n)+5y(n-1)+4y(n-2)=2x(n)-x(n-1).}
+\]
+\subq{b}含两级延时的反馈与前馈。
+设第一个加法器输出为$v(n)$。两级延时后的信号依次为$Dv,D^2v$，于是
+\[
+v=x+2D^2v,\qquad y=2v+3Dv-4D^2v.
+\]
+因此
+\[
+H(E)=\frac{2+3E^{-1}-4E^{-2}}{1-2E^{-2}}
+=\boxed{\frac{2E^2+3E-4}{E^2-2}}.
+\]
+差分方程为
+\[
+\boxed{y(n)-2y(n-2)=2x(n)+3x(n-1)-4x(n-2).}
+\]
+\subq{c}两级积分器的反馈与前馈。
+设第二个积分器输出为$v(t)$，则第一个积分器输出为$v'(t)$。
+输入加法器给出
+\[
+v''=x-3v'-2v,
+\]
+输出加法器给出$y=v'+3v$，消去$v$得
+\[
+\boxed{H(p)=\frac{p+3}{p^2+3p+2}},\qquad
+\boxed{y''+3y'+2y=x'+3x.}
+\]
+\subq{d}三个一阶环节组成的信号流图。
+设上方左侧积分器输出为$v_1$，下方积分器输出为$v_2$。
+由各局部反馈，
+\[
+pv_1=x-2v_1,\qquad pv_2=x-v_2,\qquad py=-2v_1+v_2-3y.
+\]
+故
+\[
+H(p)=\frac1{p+3}\left(-\frac2{p+2}+\frac1{p+1}\right)
+=\boxed{\frac{-p}{(p+1)(p+2)(p+3)}}.
+\]
+对应微分方程为
+\[
+\boxed{y'''+6y''+11y'+6y=-x'.}
+\]
+这里分子中的常数项抵消：$-2(p+1)+(p+2)=-p$。
+这是检查上、下支路输出权重是否读对的一个办法。
+
+\exerciseentry{3-12}{连续时间系统的直接、并联与级联实现}
+已知
+\[
+y''+6y'+5y=x'+3x,
+\qquad H(p)=\frac{p+3}{p^2+6p+5}=\frac{p+3}{(p+1)(p+5)}.
+\]
+以下各图中箭头上的增益包含正负号，$\Sigma$对所有已带符号的信号求和。
+\subq{1}直接形式。
+引入辅助变量$v$，令
+\[
+v''=x-6v'-5v,\qquad y=v'+3v.
+\]
+用两个积分器实现，既避免输入微分器，也只需两个储能状态。
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node (x) at (0,0) {$x$};\node[summer] (s) at (1.2,0) {$\Sigma$};
+\node[block] (i1) at (3,0) {$p^{-1}$};\node[dot,label=above:{$v'$}] (a) at (4.25,0) {};
+\node[block] (i2) at (5.7,0) {$p^{-1}$};\node[dot,label=above:{$v$}] (b) at (7,0) {};
+\node[summer] (o) at (9,0) {$\Sigma$};\node (y) at (10.4,0) {$y$};
+\draw[->] (x)--(s);\draw[->] (s)--node[above]{$v''$}(i1);
+\draw[->] (i1)--(a)--(i2);\draw[->] (i2)--(b)--node[above]{$3$}(o);
+\draw[->] (a)--(4.25,1.2)--node[above]{$1$}(9,1.2)--(o);
+\draw[->] (a)--(4.25,-1)--node[above]{$-6$}(1.2,-1)--(s);
+\draw[->] (b)--(7,-2)--node[above]{$-5$}(.65,-2)--(.65,-.55)--(s.south west);
+\draw[->] (o)--(y);
+\end{tikzpicture}
+\end{center}
+\subq{2}并联形式。
+部分分式分解为
+\[
+\frac{p+3}{(p+1)(p+5)}=\frac{1/2}{p+1}+\frac{1/2}{p+5}.
+\]
+设$v_1'+v_1=x$、$v_2'+5v_2=x$，则$y=\tfrac12v_1+\tfrac12v_2$。
+\begin{center}
+\begin{tikzpicture}
+\node (x) at (0,0) {$x$};\coordinate (j) at (1,0);
+\node[block] (h1) at (3,0.8) {$\dfrac1{p+1}$};
+\node[block] (h2) at (3,-0.8) {$\dfrac1{p+5}$};
+\node[summer] (s) at (6,0) {$\Sigma$};\node (y) at (7.3,0) {$y$};
+\draw (x)--(j);\draw[->] (j)|-(h1);\draw[->] (j)|-(h2);
+\draw[->] (h1)--node[above]{$1/2$}(6,.8)--(s);
+\draw[->] (h2)--node[below]{$1/2$}(6,-.8)--(s);\draw[->] (s)--(y);
+\end{tikzpicture}
+\end{center}
+\subq{3}级联形式。
+分解为$H(p)=\dfrac{p+3}{p+1}\cdot\dfrac1{p+5}$，可画为
+\begin{center}
+\begin{tikzpicture}
+\node (x) at (0,0) {$x$};\node[block] (h1) at (2,0) {$\dfrac{p+3}{p+1}$};
+\node[block] (h2) at (5,0) {$\dfrac1{p+5}$};\node (y) at (7,0) {$y$};
+\draw[->] (x)--(h1);\draw[->] (h1)--node[above]{$w$}(h2);\draw[->] (h2)--(y);
+\end{tikzpicture}
+\end{center}
+各一级块也可用积分器实现：令$v'+v=x$，$w=x+2v$，再令$y'+5y=w$。
+因为$(p+3)/(p+1)=1+2/(p+1)$，不需要理想微分器。
+以上三种结构的零状态输入输出关系相同；若讨论非零状态，实现之间的初始状态需要相应转换。
+
+\exerciseentry{3-13}{离散时间系统的并联与级联实现}
+题图中加法器输出直接作为$y(n)$，一级延时反馈为负，二级延时反馈为正，因此
+\[
+y(n)=x(n)-y(n-1)+y(n-2).
+\]
+所以
+\[
+H(E)=\frac1{1+E^{-1}-E^{-2}}=\frac{E^2}{E^2+E-1}.
+\]
+记
+\[
+a=\frac{-1+\sqrt5}{2},\qquad b=\frac{-1-\sqrt5}{2},
+\qquad a+b=-1,\quad ab=-1,\quad a-b=\sqrt5.
+\]
+于是$1+E^{-1}-E^{-2}=(1-aE^{-1})(1-bE^{-1})$。
+\subq{1}并联形式。
+设$H=A/(1-aE^{-1})+B/(1-bE^{-1})$。比较分子系数，
+\[
+A+B=1,\qquad Ab+Ba=0,
+\]
+解得
+\[
+A=\frac{a}{a-b}=\frac{\sqrt5-1}{2\sqrt5},\qquad
+B=-\frac{b}{a-b}=\frac{\sqrt5+1}{2\sqrt5}.
+\]
+故
+\[
+\boxed{H(E)=\frac{A}{1-aE^{-1}}+\frac{B}{1-bE^{-1}}.}
+\]
+\begin{center}
+\begin{tikzpicture}
+\node (x) at (0,0) {$x(n)$};\coordinate (j) at (1,0);
+\node[block] (h1) at (3,.8) {$\dfrac1{1-aE^{-1}}$};
+\node[block] (h2) at (3,-.8) {$\dfrac1{1-bE^{-1}}$};
+\node[summer] (s) at (6,0) {$\Sigma$};\node (y) at (7.5,0) {$y(n)$};
+\draw (x)--(j);\draw[->] (j)|-(h1);\draw[->] (j)|-(h2);
+\draw[->] (h1)--node[above]{$A$}(6,.8)--(s);
+\draw[->] (h2)--node[below]{$B$}(6,-.8)--(s);\draw[->] (s)--(y);
+\end{tikzpicture}
+\end{center}
+对应内部递推为$v_1(n)=x(n)+av_1(n-1)$、$v_2(n)=x(n)+bv_2(n-1)$，
+输出$y(n)=Av_1(n)+Bv_2(n)$。
+\subq{2}级联形式。
+\[
+\boxed{H(E)=\frac1{1-aE^{-1}}\frac1{1-bE^{-1}}.}
+\]
+\begin{center}
+\begin{tikzpicture}
+\node (x) at (0,0) {$x(n)$};\node[block] (h1) at (2.3,0) {$\dfrac1{1-aE^{-1}}$};
+\node[block] (h2) at (5.8,0) {$\dfrac1{1-bE^{-1}}$};\node (y) at (8,0) {$y(n)$};
+\draw[->] (x)--(h1);\draw[->] (h1)--node[above]{$v(n)$}(h2);\draw[->] (h2)--(y);
+\end{tikzpicture}
+\end{center}
+内部递推为$v(n)=x(n)+av(n-1)$、$y(n)=v(n)+by(n-1)$。
+消去$v$得$y(n)-(a+b)y(n-1)+ab\,y(n-2)=x(n)$，正好还原题图方程。
+\paragraph{一级块的具体实现}
+上图每个$1/(1-cE^{-1})$均表示如下单位延时反馈结构（$c=a$或$b$）：
+\begin{center}
+\begin{tikzpicture}
+\node (u) at (0,0) {$u(n)$};\node[summer] (s) at (2,0) {$\Sigma$};
+\node[dot] (j) at (5,0) {};\node (v) at (6.5,0) {$v(n)$};
+\node[block] (d) at (3.5,-1) {$E^{-1}$};
+\draw[->] (u)--(s);\draw[->] (s)--(j)--(v);
+\draw[->] (j)|-(d);\draw[->] (d)--node[above]{$c$}(2,-1)--(s);
+\end{tikzpicture}
+\end{center}
+
+\exerciseentry{3-14}{用梅森公式求两个传输算子}
+把主干上四个内部节点从左至右记为$a,b,c,d$。原图重绘如下，箭头上的数值为支路增益。
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node (x) at (0,0) {$x$};
+\node[dot,label=below left:{$a$}] (a) at (1.6,0) {};
+\node[dot,label=below right:{$b$}] (b) at (3.8,0) {};
+\node[dot,label=below left:{$c$}] (c) at (6,0) {};
+\node[dot,label=below right:{$d$}] (d) at (8.2,0) {};
+\node (y2) at (10,0) {$y_2$};\node (y1) at (1.6,1.5) {$y_1$};
+\draw[flow] (x)--node[above]{$1$}(a);
+\draw[flow] (a)--node[above]{$1/p$}(b);
+\draw[flow] (b)--node[above]{$-4$}(c);
+\draw[flow] (c)--node[above]{$1/p$}(d);
+\draw[flow] (d)--node[above]{$2$}(y2);
+\draw[flow] (a)--node[left]{$3$}(y1);
+\draw[flow] (b) to[out=-90,in=-90] node[below]{$-3$} (a);
+\draw[flow] (d) to[out=-90,in=-90] node[below]{$-5$} (c);
+\draw[flow] (c) to[out=90,in=60] node[above]{$2$} (a);
+\draw[flow] (a) .. controls (1.6,-2.7) and (8.2,-2.7) .. node[below]{$3$} (d);
+\end{tikzpicture}
+\end{center}
+\noindent\textbf{读图关键：}底部增益为$3$的长支路是$a\to d$，是前向支路，不是$d\to a$反馈。
+\paragraph{1. 列出所有回路}
+\begin{center}
+\begin{tabular}{clc}\toprule
+回路&节点顺序&回路增益\\\midrule
+$L_1$&$a\to b\to a$&$-3/p$\\[2pt]
+$L_2$&$a\to b\to c\to a$&$-8/p$\\[2pt]
+$L_3$&$c\to d\to c$&$-5/p$\\[2pt]
+$L_4$&$a\to d\to c\to a$&$3(-5)2=-30$\\\bottomrule
+\end{tabular}
+\end{center}
+只有$L_1$与$L_3$互不接触，乘积为$15/p^2$；不存在三个互不接触回路。
+于是图的特征式为
+\[
+\begin{aligned}
+\Delta&=1-(L_1+L_2+L_3+L_4)+L_1L_3\\
+&=1+\frac3p+\frac8p+\frac5p+30+\frac{15}{p^2}
+=\boxed{31+\frac{16}p+\frac{15}{p^2}}.
+\end{aligned}
+\]
+\paragraph{2. 求$H_1(p)=y_1/x$}
+只有一条前向通路$x\to a\to y_1$，通路增益$P_1=3$。
+不接触该通路的回路仅$L_3$，所以
+\[
+\Delta_1=1-L_3=1+\frac5p.
+\]
+由梅森公式，
+\[
+\boxed{H_1(p)=\frac{P_1\Delta_1}{\Delta}
+=\frac{3p(p+5)}{31p^2+16p+15}.}
+\]
+\paragraph{3. 求$H_2(p)=y_2/x$}
+有两条前向通路：
+\[
+\begin{array}{c|c|c}
+\text{通路}&P_k&\Delta_k\\\hline
+x\to a\to b\to c\to d\to y_2&-8/p^2&1\\[2pt]
+x\to a\to d\to y_2&6&1
+\end{array}
+\]
+两条通路分别都与所有回路接触，故各余因子均为$1$。
+\[
+\boxed{H_2(p)=\frac{-8/p^2+6}{\Delta}
+=\frac{6p^2-8}{31p^2+16p+15}.}
+\]
+\paragraph{4. 用节点方程复核}
+根据图中支路可独立写出
+\[
+a=x-3b+2c,\qquad b=\frac ap,\qquad
+c=-4b-5d,\qquad d=\frac cp+3a,
+\qquad y_1=3a,\quad y_2=2d.
+\]
+由后两条内部关系得
+\[
+c=-\frac{4+15p}{p+5}a,\qquad
+d=\frac{3p^2-4}{p(p+5)}a.
+\]
+代入第一个节点方程，得到
+\[
+\frac ax=\frac{p(p+5)}{31p^2+16p+15},
+\]
+进而得到与梅森公式完全相同的$H_1,H_2$。
+特别地，高频极限为$H_1\to3/31$、$H_2\to6/31$，
+与图中的直接前向支路及增益$-30$的代数回路一致。
+
+\exerciseentry{3-15}{复合系统的传输算子与微分方程}
+题图为两支路并联：上支路为$H_1$，下支路是$H_2$与$H_3$级联，
+各支路输出相加。已知
+\[
+H_1(p)=\frac2{p+1},\qquad H_2(p)=\frac1{p+3},\qquad H_3(p)=\frac4{p+2}.
+\]
+级联的传输算子相乘，并联的传输算子相加，故
+\[
+\begin{aligned}
+H(p)&=H_1(p)+H_2(p)H_3(p)\\
+&=\frac2{p+1}+\frac4{(p+3)(p+2)}\\
+&=\frac{2(p+2)(p+3)+4(p+1)}{(p+1)(p+2)(p+3)}\\
+&=\boxed{\frac{2p^2+14p+16}{p^3+6p^2+11p+6}}.
+\end{aligned}
+\]
+交叉相乘并将$p$还原为微分算子：
+\[
+(p^3+6p^2+11p+6)y=(2p^2+14p+16)x,
+\]
+所以系统微分方程为
+\[
+\boxed{\frac{\dd^3y}{\dd t^3}+6\frac{\dd^2y}{\dd t^2}
++11\frac{\dd y}{\dd t}+6y
+=2\frac{\dd^2x}{\dd t^2}+14\frac{\dd x}{\dd t}+16x.}
+\]
+\paragraph{核验}
+取$p=0$，直接由各支路有
+\[
+H(0)=2+\frac13\cdot\frac42=\frac83,
+\]
+与合并后$16/6=8/3$一致。分母为三个一阶块分母的乘积，阶次为3；
+各支路均没有直接馈通，故总体分子阶次小于分母阶次，也与结果相符。
+\clearpage
+\endgroup

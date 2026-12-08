@@ -1,0 +1,925 @@
+% Adapted layout from 第五章习题解答/main.tex; solution text preserved.
+\begingroup
+\pgfplotsset{
+ base/.style={axis lines=middle,axis line style={->},axis on top=true,
+ tick label style={font=\small,fill=white,inner sep=1pt},
+ label style={font=\small},xlabel style={at={(axis description cs:0.5,-0.18)},anchor=north},
+ title style={font=\small},grid=none,
+ width=.9\linewidth,height=4.5cm,enlarge x limits=false,
+ clip=false,scaled ticks=false},
+ stem/.style={ycomb,mark=*,mark size=1.7pt,thick,blue!70!black},
+ curve/.style={very thick,blue!70!black,no marks}
+}
+\chapter{连续时间系统的傅里叶分析}
+\noindent 本文覆盖题5-1至5-23，包含证明、计算步骤、波形与频谱图。
+频域方法统一采用下列约定，避免不同教材的归一化差异。
+\paragraph{傅里叶变换约定}
+\[
+F(\omega)=\int_{-\infty}^{\infty}f(t)e^{-j\omega t}\,\dd t,\qquad
+f(t)=\frac1{2\pi}\int_{-\infty}^{\infty}F(\omega)e^{j\omega t}\,\dd\omega.
+\]
+其中$\Sa(x)=\sin x/x$，$\Sa(0)=1$；$\rect(x)=1$于$|x|<1/2$，区间外为零。
+跳变端点可按半值约定取值，不影响普通积分。
+\paragraph{傅里叶级数约定}
+设$\omega_1=2\pi/T_1$，采用
+\[
+f(t)=a_0+\sum_{n=1}^{\infty}[a_n\cos(n\omega_1t)+b_n\sin(n\omega_1t)]
+=\sum_{n=-\infty}^{\infty}F_ne^{jn\omega_1t},
+\]
+\[
+a_0=\frac1{T_1}\int_{T_1}f(t)\,\dd t,\quad
+a_n=\frac2{T_1}\int_{T_1}f(t)\cos(n\omega_1t)\,\dd t,\quad
+b_n=\frac2{T_1}\int_{T_1}f(t)\sin(n\omega_1t)\,\dd t.
+\]
+因此$F_0=a_0$，$F_n=(a_n-jb_n)/2$（$n>0$），实信号$F_{-n}=F_n^*$。
+若写成$C_n\cos(n\omega_1t+\varphi_n)$，则
+$C_n=\sqrt{a_n^2+b_n^2}$、$\varphi_n=\operatorname{atan2}(-b_n,a_n)$。
+\paragraph{读图说明}
+级数频谱图的纵轴是系数$F_n$或$|F_n|$；
+周期信号的傅里叶变换为$2\pi\sum_nF_n\delta(\omega-n\omega_1)$。
+后文若绘制变换的冲激谱，纵轴表示冲激权重，并明确写出归一化因子。
+零幅值处的相位没有定义。
+\paragraph{题面说明}
+题5-23的方波图未标出电压幅值，本文记为$U$；若按单位幅值理解，令$U=1\,\mathrm V$。
+题5-19另注明实际滤波器截止频率与阻带边界的区别。
+\clearpage
+\exerciseentry{5-1}{余弦函数集的正交性与完备性}
+证明$\{\cos nt\}_{n=1}^{\infty}$在$(0,2\pi)$上正交，并判断是否完备。
+由积化和差公式，
+\[
+\cos mt\cos nt=\tfrac12[\cos(m-n)t+\cos(m+n)t].
+\]
+当$m\ne n$时，两项在$(0,2\pi)$上积分均为零；当$m=n$时，
+\[
+\int_0^{2\pi}\cos^2nt\,\dd t
+=\tfrac12\int_0^{2\pi}(1+\cos2nt)\,\dd t=\pi.
+\]
+因此
+\[
+\boxed{\int_0^{2\pi}\cos mt\cos nt\,\dd t=\pi\delta_{mn}.}
+\]
+该函数集在$L^2(0,2\pi)$中不完备。例如非零函数$g(t)=1$满足
+\[
+\int_0^{2\pi}1\cdot\cos nt\,\dd t=0,\quad n\ge1.
+\]
+此外所有$\sin mt$也与该集正交。故不能用这些余弦函数展开任意平方可积函数。
+完整的实三角正交系应包含$1$以及全部正弦、余弦项。
+
+\exerciseentry{5-2}{信号相加后的能量}
+设实信号$f=f_1+f_2$，在一个周期$I=(-T/2,T/2)$内
+$E_i=\int_I f_i^2(t)\,\dd t$。展开平方：
+\[
+E=\int_I(f_1+f_2)^2\,\dd t
+=E_1+E_2+2\int_I f_1(t)f_2(t)\,\dd t.
+\]
+\subq{1} 若$f_1,f_2$正交，交叉项为零，故
+\[
+\boxed{E=E_1+E_2.}
+\]
+\subq{2} 若不正交，必须保留交叉项：
+\[
+\boxed{E=E_1+E_2+2\int_{-T/2}^{T/2}f_1(t)f_2(t)\,\dd t.}
+\]
+若记归一化相关系数
+$\rho=\int_I f_1f_2\,\dd t/\sqrt{E_1E_2}$（$E_1E_2>0$），则
+$E=E_1+E_2+2\rho\sqrt{E_1E_2}$，$|\rho|\le1$。
+因此不正交时，仅知道$E_1,E_2$不足以确定总能量。
+
+\exerciseentry{5-3}{周期单位冲激列的傅里叶级数与频谱}
+题图为间隔$T_1$、每个冲激强度为$1$的周期冲激列：
+\[
+f(t)=\sum_{k=-\infty}^{\infty}\delta(t-kT_1),\qquad
+\omega_1=\frac{2\pi}{T_1}.
+\]
+在包含原点的一个周期内只有一个单位冲激，所以
+\[
+F_n=\frac1{T_1}\int_{-T_1/2}^{T_1/2}\delta(t)e^{-jn\omega_1t}\,\dd t
+=\boxed{\frac1{T_1}},\qquad n\in\mathbb Z.
+\]
+因此指数形式与三角形式分别为
+\[
+\boxed{f(t)=\frac1{T_1}\sum_{n=-\infty}^{\infty}e^{jn\omega_1t},}
+\qquad
+\boxed{f(t)=\frac1{T_1}+\frac2{T_1}\sum_{n=1}^{\infty}\cos(n\omega_1t).}
+\]
+即$a_0=1/T_1,\ a_n=2/T_1,\ b_n=0$。
+双边指数谱中所有谱线幅度均为$1/T_1$，相位均为零。
+这些等式按广义函数意义成立，不是普通函数的逐点收敛等式。
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[base,width=.8\linewidth,height=4cm,xmin=-4.6,xmax=4.6,ymin=0,ymax=1.4,
+xlabel={$n=\omega/\omega_1$},ylabel={$T_1|F_n|$},xtick={-4,-3,...,4},ytick={1}]
+\addplot[stem] coordinates {(-4,1)(-3,1)(-2,1)(-1,1)(0,1)(1,1)(2,1)(3,1)(4,1)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+若用傅里叶变换表示，则
+$F(\omega)=\frac{2\pi}{T_1}\sum_n\delta(\omega-n\omega_1)$。
+
+\exerciseentry{5-4}{周期矩形脉冲的级数、谱线间隔与带宽}
+设每周期内$f(t)=E$于$|t|<\tau/2$，其余为零，周期为$T_1$。
+信号为偶函数，故$b_n=0$，而
+\[
+a_0=\frac{E\tau}{T_1},\qquad
+a_n=\frac{2E}{T_1}\int_{-\tau/2}^{\tau/2}\cos(n\omega_1t)\,\dd t
+=\frac{2E\tau}{T_1}\Sa\!\left(\frac{n\omega_1\tau}{2}\right).
+\]
+因此
+\[
+\boxed{f(t)=\frac{E\tau}{T_1}
++\frac{2E\tau}{T_1}\sum_{n=1}^{\infty}
+\Sa\!\left(\frac{n\pi\tau}{T_1}\right)\cos(n\omega_1t),}
+\]
+\[
+\boxed{F_n=\frac{E\tau}{T_1}\Sa\!\left(\frac{n\pi\tau}{T_1}\right),
+\quad
+f(t)=\sum_{n=-\infty}^{\infty}F_ne^{jn\omega_1t}.}
+\]
+谱线间隔为
+\[
+\Delta f=\frac1{T_1},\qquad\Delta\omega=\frac{2\pi}{T_1}.
+\]
+矩形脉冲频谱并非严格带限；通常以从零频率到包络第一零点的宽度作为有效带宽：
+\[
+\boxed{B=\frac1{\tau},\qquad \omega_B=\frac{2\pi}{\tau}.}
+\]
+双边主瓣的零点到零点宽度为$2B$。三组参数的结果如下。
+\begin{center}
+\begin{tabular}{cccccc}
+\toprule
+组别 & $\tau/(\mu\mathrm s)$ & $T_1/(\mu\mathrm s)$ & $\Delta f$ & $B$ & $a_0/\mathrm V$\\
+\midrule
+(1)&0.5&5&$200\,\mathrm{kHz}$&$2\,\mathrm{MHz}$&$0.1$\\
+(2)&0.5&15&$66.667\,\mathrm{kHz}$&$2\,\mathrm{MHz}$&$1/30$\\
+(3)&1.5&15&$66.667\,\mathrm{kHz}$&$0.6667\,\mathrm{MHz}$&$0.1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+周期越大，谱线越密；脉冲越窄，频谱主瓣越宽。谱线间隔由周期决定，
+包络第一零点带宽由脉宽决定。
+
+\exerciseentry{5-5}{有限谐波信号的双边频谱}
+已知$f(t)=1+2\cos(\pi t)+\sin(3\pi t)$，基本角频率为$\omega_1=\pi$。
+写为指数形式：
+\[
+f(t)=1+e^{j\pi t}+e^{-j\pi t}
+-\frac j2e^{j3\pi t}+\frac j2e^{-j3\pi t}.
+\]
+故非零系数为
+\[
+\boxed{F_0=1,\quad F_{\pm1}=1,\quad F_3=-j/2,\quad F_{-3}=j/2.}
+\]
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[base,width=.45\linewidth,height=4.4cm,xmin=-3.7,xmax=3.7,ymin=0,ymax=1.4,
+xlabel={$n$},ylabel={$|F_n|$},xtick={-3,-1,0,1,3},ytick={.5,1},title={双边幅度谱}]
+\addplot[stem] coordinates {(-3,.5)(-1,1)(0,1)(1,1)(3,.5)};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[base,width=.45\linewidth,height=4.4cm,xmin=-3.7,xmax=3.7,ymin=-1.5,ymax=1.5,
+xlabel={$n$},ylabel={$\arg F_n$},xtick={-3,-1,0,1,3},ytick={-1,0,1},
+yticklabels={$-\pi/2$,$0$,$\pi/2$},title={非零谱线的相位}]
+\addplot[stem] coordinates {(-3,1)(-1,0)(0,0)(1,0)(3,-1)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+若采用傅里叶变换谱，各谱线冲激权重为$2\pi F_n$。
+
+\exerciseentry{5-6}{由单边幅相谱恢复三角级数}
+题图给出$C_0=1/2$；偶次谐波为零；
+奇次谐波幅度$C_n=2/(n\pi)$，相位在$n=1,5,9,\ldots$时为$0$，
+在$n=3,7,11,\ldots$时为$\pi$。
+因此
+\[
+\boxed{f(t)=\frac12+\frac2\pi\sum_{k=0}^{\infty}
+\frac{(-1)^k}{2k+1}\cos[(2k+1)\omega_1t].}
+\]
+展开前几项为
+\[
+f(t)=\frac12+\frac2\pi\left(\cos\omega_1t-\frac13\cos3\omega_1t
++\frac15\cos5\omega_1t-\frac17\cos7\omega_1t+\cdots\right).
+\]
+负号来自相位$\pi$，因为$\cos(\theta+\pi)=-\cos\theta$。
+
+\exerciseentry{5-7}{按对称性补全周期波形}
+已知在$0<t<T_1/2$上$f(t)=2Et/T_1$，即从$0$线性上升至$E$。
+以下图以$q=t/T_1$为横轴、$f/E$为纵轴；跳变点本身的值不影响傅里叶系数。
+\subq{1} 偶函数：由$f(T_1-t)=f(-t)=f(t)$，
+\[
+f(t)=
+\begin{cases}
+2Et/T_1,&0<t<T_1/2,\\
+2E(1-t/T_1),&T_1/2<t<T_1.
+\end{cases}
+\]
+偶对称意味着$b_n=0$。积分可得
+$a_0=E/2$、$a_n=2E[(-1)^n-1]/(\pi^2n^2)$，所以
+\[
+\boxed{f(t)=\frac E2-\frac{4E}{\pi^2}
+\sum_{\substack{n\ge1\\n\text{为奇数}}}\frac{\cos(n\omega_1t)}{n^2}.}
+\]
+有直流、无正弦项，除直流外只有奇次余弦谐波。
+\subq{2} 奇函数：由$f(T_1-t)=-f(t)$，
+\[
+f(t)=
+\begin{cases}
+2Et/T_1,&0<t<T_1/2,\\
+2E(t/T_1-1),&T_1/2<t<T_1.
+\end{cases}
+\]
+因此$a_0=a_n=0$，而
+$b_n=2E(-1)^{n+1}/(n\pi)$，故
+\[
+\boxed{f(t)=\frac{2E}{\pi}\sum_{n=1}^{\infty}
+\frac{(-1)^{n+1}}n\sin(n\omega_1t).}
+\]
+只有正弦项，但奇次、偶次谐波均存在。
+\subq{3} 奇谐函数：即半波反对称，$f(t+T_1/2)=-f(t)$。
+\[
+f(t)=
+\begin{cases}
+2Et/T_1,&0<t<T_1/2,\\
+-2E(t-T_1/2)/T_1,&T_1/2<t<T_1.
+\end{cases}
+\]
+由半波反对称，直流及所有偶次谐波为零。对奇数$n$，
+\[
+a_n=\frac4{T_1}\int_0^{T_1/2}\frac{2Et}{T_1}\cos(n\omega_1t)\,\dd t
+=-\frac{4E}{n^2\pi^2},\qquad
+b_n=\frac{2E}{n\pi}.
+\]
+故
+\[
+\boxed{f(t)=\sum_{\substack{n\ge1\\n\text{为奇数}}}
+\left[-\frac{4E}{n^2\pi^2}\cos(n\omega_1t)
++\frac{2E}{n\pi}\sin(n\omega_1t)\right].}
+\]
+“奇函数”与“奇谐函数”含义不同：前者保证只有正弦项，后者保证只有奇次谐波。
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[base,width=.3\linewidth,height=4cm,xmin=0,xmax=1.1,ymin=-1.3,ymax=1.4,
+xtick={0,.5,1},ytick={-1,1},xlabel={$q$},title={(1) 偶函数}]
+\addplot[curve] coordinates {(0,0)(.5,1)(1,0)};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[base,width=.3\linewidth,height=4cm,xmin=0,xmax=1.1,ymin=-1.3,ymax=1.4,
+xtick={0,.5,1},ytick={-1,1},xlabel={$q$},title={(2) 奇函数}]
+\addplot[curve] coordinates {(0,0)(.5,1)};
+\addplot[curve] coordinates {(.5,-1)(1,0)};
+\addplot[dashed,gray] coordinates {(.5,-1)(.5,1)};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[base,width=.3\linewidth,height=4cm,xmin=0,xmax=1.1,ymin=-1.3,ymax=1.4,
+xtick={0,.5,1},ytick={-1,1},xlabel={$q$},title={(3) 奇谐函数}]
+\addplot[curve] coordinates {(0,0)(.5,1)};
+\addplot[curve] coordinates {(.5,0)(1,-1)};
+\addplot[dashed,gray] coordinates {(.5,0)(.5,1)};
+\addplot[dashed,gray] coordinates {(1,-1)(1,0)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+\exerciseentry{5-8}{傅里叶级数系数的性质}
+已知$f(t)=\sum_nF_ne^{jn\omega_1t}$，$\omega_1=2\pi/T_1$。
+\subq{1} $f_1(t)=f(t-t_0)$。
+将$t-t_0$代入级数，得
+\[
+\boxed{F_n^{(1)}=F_ne^{-jn\omega_1t_0}.}
+\]
+\subq{2} $f_2(t)=f(-t)$。将求和指标$n$改为$-n$，
+\[
+\boxed{F_n^{(2)}=F_{-n}.}
+\]
+若$f$为实信号，则还可写为$F_n^*$。
+\subq{3} $f_3(t)=f'(t)$。逐项求导（必要时按广义函数意义）：
+\[
+\boxed{F_n^{(3)}=jn\omega_1F_n.}
+\]
+\subq{4} $f_4(t)=f(at)$，$a>0$。
+其周期变为$T_1/a$，基本角频率变为$a\omega_1$，故
+\[
+f_4(t)=\sum_nF_ne^{jn(a\omega_1)t},\qquad
+\boxed{F_n^{(4)}=F_n.}
+\]
+系数是相对于新的基本角频率而言不变；谱线位置变为$n a\omega_1$。
+
+\exerciseentry{5-9}{分别用定义与性质求傅里叶变换}
+题图三个信号分别为：$f_1$在$0<t<1$上等于$1$；
+$f_2$在$0<t<1$上等于$1$、在$1<t<2$上等于$-1$；
+$f_3$在$|t|<1$上等于$2$、在$1<|t|<2$上等于$1$；其他位置均为零。
+
+\subq{a} $f_1(t)=u(t)-u(t-1)$。
+定义法：
+\[
+F_1(\omega)=\int_0^1e^{-j\omega t}\,\dd t
+=\frac{1-e^{-j\omega}}{j\omega}
+=\boxed{e^{-j\omega/2}\Sa(\omega/2).}
+\]
+性质法：$f_1(t)=\rect(t-1/2)$，
+由$\rect(t)\longleftrightarrow\Sa(\omega/2)$及延迟$1/2$的性质可得同一结果。
+在$\omega=0$处按极限取$F_1(0)=1$。
+
+\subq{b} $f_2(t)=u(t)-2u(t-1)+u(t-2)$。
+定义法：
+\[
+\begin{aligned}
+F_2(\omega)&=\int_0^1e^{-j\omega t}\,\dd t
+-\int_1^2e^{-j\omega t}\,\dd t\\
+&=\boxed{\frac{(1-e^{-j\omega})^2}{j\omega}}
+=2j e^{-j\omega}\sin(\omega/2)\Sa(\omega/2).
+\end{aligned}
+\]
+性质法：$f_2(t)=f_1(t)-f_1(t-1)$，所以
+$F_2=(1-e^{-j\omega})F_1$。在$\omega=0$处有$F_2(0)=0$，与总面积为零一致。
+
+\subq{c} $f_3(t)=\rect(t/4)+\rect(t/2)$。
+定义法利用偶性：
+\[
+F_3(\omega)=2\left[2\int_0^1\cos\omega t\,\dd t
++\int_1^2\cos\omega t\,\dd t\right]
+=\frac{2(\sin\omega+\sin2\omega)}{\omega}.
+\]
+性质法：两个中心矩形的宽度为$4$和$2$，故
+\[
+\boxed{F_3(\omega)=4\Sa(2\omega)+2\Sa(\omega),\qquad F_3(0)=6.}
+\]
+
+\exerciseentry{5-10}{八个信号的傅里叶变换}
+使用基本变换对
+\[
+e^{-at}u(t)\longleftrightarrow\frac1{a+j\omega}\quad(a>0),\qquad
+u(t)\longleftrightarrow\pi\delta(\omega)+\PV\frac1{j\omega}.
+\]
+第二式涉及分布；$\PV$表示柯西主值，不能忽略其中的冲激项。
+
+\subq{1} $e^{-2(t-3)}u(t-3)$。
+这是$e^{-2t}u(t)$延迟$3$，所以
+\[
+\boxed{F(\omega)=\frac{e^{-j3\omega}}{2+j\omega}.}
+\]
+\subq{2} $te^{-4t}u(t)$。
+由$t f(t)\longleftrightarrow jF'(\omega)$，
+\[
+\boxed{F(\omega)=j\frac{\dd}{\dd\omega}\frac1{4+j\omega}
+=\frac1{(4+j\omega)^2}.}
+\]
+\subq{3} $u(t+4)-u(t-4)$。
+这是宽度$8$、幅度$1$的中心矩形，故
+\[
+\boxed{F(\omega)=8\Sa(4\omega).}
+\]
+\subq{4} $\cos(4\pi t)u(t)$。
+将余弦展开为两个复指数，并对$u(t)$的变换作频移，得
+\[
+\boxed{\begin{aligned}
+F(\omega)={}&\frac\pi2[\delta(\omega-4\pi)+\delta(\omega+4\pi)]\\
+&+\frac1{2j}\left[\PV\frac1{\omega-4\pi}
++\PV\frac1{\omega+4\pi}\right].
+\end{aligned}}
+\]
+也可将主值部分写作$\frac1j\PV\frac{\omega}{\omega^2-16\pi^2}$。
+
+\subq{5} $e^{-3t}\sin(2t)u(t)$。
+由正弦的指数展开，
+\[
+F(\omega)=\frac1{2j}\left[\frac1{3+j(\omega-2)}
+-\frac1{3+j(\omega+2)}\right]
+=\boxed{\frac2{(3+j\omega)^2+4}.}
+\]
+\subq{6} $\displaystyle\frac{\sin[2\pi(t-3)]}{5\pi(t-3)}$。
+由$\sin(\Omega t)/(\pi t)\longleftrightarrow\rect(\omega/(2\Omega))$，
+再作时移，得到
+\[
+\boxed{F(\omega)=\frac15e^{-j3\omega}\rect\!\left(\frac{\omega}{4\pi}\right).}
+\]
+即在$|\omega|<2\pi$内为$e^{-j3\omega}/5$，带外为零。
+
+\subq{7} $\sin(2\pi t-\pi/3)$。
+\[
+\boxed{F(\omega)=\frac\pi j
+\left[e^{-j\pi/3}\delta(\omega-2\pi)
+-e^{j\pi/3}\delta(\omega+2\pi)\right].}
+\]
+\subq{8} $\displaystyle\frac6{3^2+t^2}$。
+利用$e^{-a|t|}\longleftrightarrow2a/(a^2+\omega^2)$及对偶性，
+\[
+\frac{2a}{a^2+t^2}\longleftrightarrow2\pi e^{-a|\omega|}.
+\]
+令$a=3$，得到
+\[
+\boxed{F(\omega)=2\pi e^{-3|\omega|}.}
+\]
+
+\exerciseentry{5-11}{用反折与时移求变换}
+题图$f_1$在$(0,t_0/2)$上为$2$、在$(t_0/2,t_0)$上为$1$；
+$f_2$在前半段为$1$、后半段为$2$。两者满足
+\[
+f_2(t)=f_1(t_0-t).
+\]
+先反折$f_1(-t)$，再延迟$t_0$，所以
+\[
+\boxed{F_2(\omega)=e^{-j\omega t_0}F_1(-\omega).}
+\]
+因为$f_1$为实信号，也有
+$F_2(\omega)=e^{-j\omega t_0}F_1^*(\omega)$。
+定义积分可作核对：
+\[
+F_2(\omega)=\frac{1+e^{-j\omega t_0/2}-2e^{-j\omega t_0}}{j\omega},
+\qquad F_2(0)=\frac32t_0.
+\]
+
+\exerciseentry{5-12}{八个频谱函数的傅里叶反变换}
+\subq{1} $\displaystyle F(\omega)=\frac{e^{j3\omega}}{2+j\omega}$。
+频域因子$e^{j3\omega}$对应提前$3$：
+\[
+\boxed{f(t)=e^{-2(t+3)}u(t+3).}
+\]
+\subq{2} $F(\omega)=u(\omega+3)-u(\omega-3)$。
+按反变换定义，
+\[
+f(t)=\frac1{2\pi}\int_{-3}^3e^{j\omega t}\,\dd\omega
+=\boxed{\frac{\sin3t}{\pi t}},\qquad f(0)=\frac3\pi.
+\]
+\subq{3} $F(\omega)=\cos2\omega$。
+由$e^{-j\omega t_0}\longleftrightarrow\delta(t-t_0)$，
+\[
+\boxed{f(t)=\tfrac12[\delta(t-2)+\delta(t+2)].}
+\]
+\subq{4} $F(\omega)=4\Sa(\omega)\cos3\omega$。
+由$\Sa(\omega)\longleftrightarrow\frac12\rect(t/2)$，
+乘$\cos3\omega$对应两个时移信号之和的一半，故
+\[
+\boxed{f(t)=\rect\!\left(\frac{t-3}{2}\right)
++\rect\!\left(\frac{t+3}{2}\right).}
+\]
+即$f=1$于$(-4,-2)$和$(2,4)$，其余为零。
+
+\subq{5} $\displaystyle F(\omega)=\frac3{-2+j\omega}$。
+注意它对应左边信号：
+\[
+\int_{-\infty}^0-3e^{2t}e^{-j\omega t}\,\dd t
+=-\frac3{2-j\omega}=\frac3{-2+j\omega}.
+\]
+因此
+\[
+\boxed{f(t)=-3e^{2t}u(-t).}
+\]
+不能写成$3e^{2t}u(t)$，后者不具有通常意义下的傅里叶变换。
+
+\subq{6} $F(\omega)=\delta(\omega-4)+3$。
+由反变换的$1/(2\pi)$因子，
+\[
+\boxed{f(t)=\frac1{2\pi}e^{j4t}+3\delta(t).}
+\]
+\subq{7} $\displaystyle F(\omega)=\frac{1-e^{j2\omega}}{j\omega}$。
+直接检查区间$(-2,0)$上的负矩形：
+\[
+-\int_{-2}^0e^{-j\omega t}\,\dd t
+=\frac{1-e^{j2\omega}}{j\omega}.
+\]
+所以
+\[
+\boxed{f(t)=u(t)-u(t+2).}
+\]
+它在$-2<t<0$时为$-1$，在其他位置为零；$F(0)=-2$与面积一致。
+
+\subq{8} $\displaystyle F(\omega)=\frac2{(3+j\omega)^2}$。
+利用$te^{-at}u(t)\longleftrightarrow1/(a+j\omega)^2$，
+\[
+\boxed{f(t)=2te^{-3t}u(t).}
+\]
+
+\exerciseentry{5-13}{由幅频和相频特性求冲激响应}
+题图给出$|H(\omega)|=A$于$|\omega|<\omega_0$，带外为零；
+正频段相位为$\pi/2$，负频段为$-\pi/2$。因此
+\[
+H(\omega)=
+\begin{cases}
+jA,&0<\omega<\omega_0,\\
+-jA,&-\omega_0<\omega<0,\\
+0,&|\omega|>\omega_0.
+\end{cases}
+\]
+由反变换，
+\begin{align*}
+h(t)
+&=\frac{jA}{2\pi}\left[\int_0^{\omega_0}e^{j\omega t}\,\dd\omega
+-\int_{-\omega_0}^0e^{j\omega t}\,\dd\omega\right]\\
+&=-\frac A\pi\int_0^{\omega_0}\sin(\omega t)\,\dd\omega.
+\end{align*}
+所以
+\[
+\boxed{h(t)=\frac{A}{\pi t}[\cos(\omega_0t)-1],\qquad h(0)=0.}
+\]
+结果是实奇函数，与$H$为纯虚奇函数且满足共轭对称一致。
+
+\exerciseentry{5-14}{由频率响应与输出反求输入}
+因果LTI系统$H(\omega)=1/(j\omega+3)$，已知输出
+$y(t)=(e^{-3t}+e^{-4t})u(t)$。在频率响应描述的零状态关系下，
+\[
+Y(\omega)=\frac1{3+j\omega}+\frac1{4+j\omega},
+\]
+\[
+X(\omega)=\frac{Y(\omega)}{H(\omega)}
+=1+\frac{3+j\omega}{4+j\omega}
+=2-\frac1{4+j\omega}.
+\]
+故
+\[
+\boxed{x(t)=2\delta(t)-e^{-4t}u(t).}
+\]
+也可在时域由$x=y'+3y$核对：$y$在原点从$0$跳到$2$，
+其导数包含$2\delta(t)$，不能漏掉该项。
+
+\exerciseentry{5-15}{理想低通滤波器的输出及频谱}
+题图为零相位理想低通滤波器：
+\[
+H(\omega)=
+\begin{cases}2,&|\omega|<6,\\0,&|\omega|>6.\end{cases}
+\]
+对每一条输入谱线乘以对应的$H(\omega)$即可。
+
+\subq{1} $x(t)=1+2\cos4t+\cos8t$。
+直流及$\omega=\pm4$的谱线通过并放大$2$倍，$\pm8$的谱线被滤除，故
+\[
+\boxed{y(t)=2+4\cos4t.}
+\]
+输入、输出的傅里叶变换为
+\begin{align*}
+X(\omega)&=2\pi\delta(\omega)+2\pi[\delta(\omega-4)+\delta(\omega+4)]
++\pi[\delta(\omega-8)+\delta(\omega+8)],\\
+Y(\omega)&=4\pi\delta(\omega)+4\pi[\delta(\omega-4)+\delta(\omega+4)].
+\end{align*}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[base,width=.45\linewidth,height=4cm,xmin=-9,xmax=9,ymin=0,ymax=5.2,
+xtick={-8,-4,0,4,8},ytick={1,2,4},xlabel={$\omega$},title={输入谱：冲激权重除以$\pi$}]
+\addplot[stem] coordinates {(-8,1)(-4,2)(0,2)(4,2)(8,1)};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[base,width=.45\linewidth,height=4cm,xmin=-9,xmax=9,ymin=0,ymax=5.2,
+xtick={-8,-4,0,4,8},ytick={1,2,4},xlabel={$\omega$},title={输出谱：冲激权重除以$\pi$}]
+\addplot[stem] coordinates {(-4,4)(0,4)(4,4)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+\subq{2} $x(t)=2\sin^2(\pi t)+2\cos^2(5\pi t)$。
+用降幂公式：
+\[
+x(t)=2-\cos2\pi t+\cos10\pi t.
+\]
+注意$2\pi>6$，因此两个交流分量均被滤除，只剩直流：
+\[
+\boxed{y(t)=4.}
+\]
+\begin{align*}
+X(\omega)&=4\pi\delta(\omega)-\pi[\delta(\omega-2\pi)+\delta(\omega+2\pi)]\\
+&\hspace{3em}+\pi[\delta(\omega-10\pi)+\delta(\omega+10\pi)],\\
+Y(\omega)&=8\pi\delta(\omega).
+\end{align*}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[base,width=.45\linewidth,height=4cm,xmin=-5.7,xmax=5.7,ymin=-2,ymax=9,
+xtick={-5,-1,0,1,5},ytick={-1,1,4,8},xlabel={$\omega/(2\pi)$},
+title={输入谱：带符号权重除以$\pi$}]
+\addplot[stem] coordinates {(-5,1)(-1,-1)(0,4)(1,-1)(5,1)};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[base,width=.45\linewidth,height=4cm,xmin=-5.7,xmax=5.7,ymin=-2,ymax=9,
+xtick={-5,-1,0,1,5},ytick={-1,1,4,8},xlabel={$\omega/(2\pi)$},
+title={输出谱：冲激权重除以$\pi$}]
+\addplot[stem] coordinates {(0,8)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+图中负冲激权重表示该频率复系数为负实数，即相位为$\pi$；
+它不是负的幅度谱。
+
+\exerciseentry{5-16}{两次余弦调制与低通恢复}
+输入$x(t)=\Sa(\pi t)$，两路本振$s_1=s_2=\cos20t$。
+第一次乘法输出记为$f=x\cos20t$，第二次输出记为$g=f\cos20t$。
+低通滤波器$H(\omega)=2$于$|\omega|<4\pi$，带外为零。
+记
+\[
+P(\omega)=\rect\!\left(\frac{\omega}{2\pi}\right),
+\quad\text{即 }P=1\text{ 于 }|\omega|<\pi.
+\]
+则各信号的频谱为
+\[
+X(\omega)=P(\omega),\qquad
+S_1(\omega)=S_2(\omega)=\pi[\delta(\omega-20)+\delta(\omega+20)],
+\]
+\[
+F(\omega)=\tfrac12[P(\omega-20)+P(\omega+20)],
+\]
+\[
+G(\omega)=\tfrac12P(\omega)+\tfrac14P(\omega-40)+\tfrac14P(\omega+40).
+\]
+由于基带$|\omega|<\pi$完全落在通带内，而边带离原点最近的位置为
+$40-\pi>4\pi$，低通只保留基带并将其放大$2$倍。因此
+\[
+\boxed{Y(\omega)=P(\omega),\qquad y(t)=\Sa(\pi t)=x(t).}
+\]
+时域也可核对：
+$g=x\cos^2(20t)=\frac12x+\frac12x\cos40t$。
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[base,width=.45\linewidth,height=3.7cm,xmin=-47,xmax=47,ymin=0,ymax=1.3,
+xtick={-40,-20,0,20,40},ytick={.5,1},xlabel={$\omega$},title={$X(\omega)=Y(\omega)$}]
+\addplot[curve] coordinates {(-46,0)(-3.14159,0)(-3.14159,1)(3.14159,1)(3.14159,0)(46,0)};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[base,width=.45\linewidth,height=3.7cm,xmin=-47,xmax=47,ymin=0,ymax=1.3,
+xtick={-40,-20,0,20,40},ytick={1},xlabel={$\omega$},title={$S_1=S_2$：权重除以$\pi$}]
+\addplot[stem] coordinates {(-20,1)(20,1)};
+\end{axis}
+\end{tikzpicture}
+\par\medskip
+\begin{tikzpicture}
+\begin{axis}[base,width=.45\linewidth,height=3.7cm,xmin=-47,xmax=47,ymin=0,ymax=.8,
+xtick={-40,-20,0,20,40},ytick={.25,.5},xlabel={$\omega$},title={$F(\omega)$}]
+\addplot[curve] coordinates {(-46,0)(-23.14159,0)(-23.14159,.5)(-16.85841,.5)(-16.85841,0)
+(16.85841,0)(16.85841,.5)(23.14159,.5)(23.14159,0)(46,0)};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[base,width=.45\linewidth,height=3.7cm,xmin=-47,xmax=47,ymin=0,ymax=.8,
+xtick={-40,-20,0,20,40},ytick={.25,.5},xlabel={$\omega$},title={$G(\omega)$}]
+\addplot[curve] coordinates {(-46,0)(-43.14159,0)(-43.14159,.25)(-36.85841,.25)(-36.85841,0)
+(-3.14159,0)(-3.14159,.5)(3.14159,.5)(3.14159,0)
+(36.85841,0)(36.85841,.25)(43.14159,.25)(43.14159,0)(46,0)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+上述各矩形频带宽度均为$2\pi$，中心分别位于$0$、$\pm20$或$\pm40$。
+
+\exerciseentry{5-17}{理想带通滤波}
+题图为$H(\omega)=2$于$2<|\omega|<6$，其余为零。
+输入$x(t)=1+2\cos4t+\cos8t$。
+直流与$\pm8$不在通带内，仅$\pm4$通过并放大$2$倍，所以
+\[
+\boxed{y(t)=4\cos4t.}
+\]
+\begin{align*}
+X(\omega)&=2\pi\delta(\omega)+2\pi[\delta(\omega-4)+\delta(\omega+4)]
++\pi[\delta(\omega-8)+\delta(\omega+8)],\\
+Y(\omega)&=4\pi[\delta(\omega-4)+\delta(\omega+4)].
+\end{align*}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[base,width=.45\linewidth,height=4cm,xmin=-9,xmax=9,ymin=0,ymax=5,
+xtick={-8,-4,0,4,8},ytick={1,2,4},xlabel={$\omega$},title={输入谱：权重除以$\pi$}]
+\addplot[stem] coordinates {(-8,1)(-4,2)(0,2)(4,2)(8,1)};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[base,width=.45\linewidth,height=4cm,xmin=-9,xmax=9,ymin=0,ymax=5,
+xtick={-8,-4,0,4,8},ytick={1,2,4},xlabel={$\omega$},title={输出谱：权重除以$\pi$}]
+\addplot[stem] coordinates {(-4,4)(4,4)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+\exerciseentry{5-18}{调制、选频与再调制后的频谱}
+设$\nu=\omega/\omega_0$，输入谱为
+\[
+X(\omega)=
+\begin{cases}1-|\nu|/2,&|\nu|\le2,\\0,&|\nu|>2.\end{cases}
+\]
+第一次乘以$\cos(5\omega_0t)$后到达$A$点；$H_1$只通过
+$3<|\nu|<5$且增益为$1$；$B$点再乘$\cos(3\omega_0t)$后到达$C$点；
+$H_2$只通过$|\nu|<3$且增益为$1$。
+\paragraph{$A$点}
+用$A(\omega)$表示该点信号的频谱，则
+\[
+\boxed{A(\omega)=\tfrac12[X(\omega-5\omega_0)+X(\omega+5\omega_0)].}
+\]
+两个三角形中心在$\nu=\pm5$，峰值$1/2$，
+支撑区间为$[-7,-3]$和$[3,7]$。
+\paragraph{$B$点}
+选频后仅保留两个三角形靠近原点的半边：
+\[
+\boxed{B(\omega)=
+\begin{cases}
+(|\nu|-3)/4,&3<|\nu|<5,\\
+0,&\text{其他}.
+\end{cases}}
+\]
+\paragraph{$C$点}
+\[
+\boxed{C(\omega)=\tfrac12[B(\omega-3\omega_0)+B(\omega+3\omega_0)].}
+\]
+展开为
+\[
+C(\omega)=
+\begin{cases}
+|\nu|/8,&0<|\nu|<2,\\
+(|\nu|-6)/8,&6<|\nu|<8,\\
+0,&\text{其他}.
+\end{cases}
+\]
+\paragraph{输出}
+低通$H_2$滤去$6<|\nu|<8$的两段，只留下基带部分：
+\[
+\boxed{Y(\omega)=
+\begin{cases}
+|\nu|/8,&|\nu|<2,\\
+0,&|\nu|>2.
+\end{cases}}
+\]
+输出在零频率处为零，在$\nu=\pm2$内侧达到$1/4$。
+它是中间低、两侧高的形状，并不是恢复原三角形谱。
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[base,width=.45\linewidth,height=4cm,xmin=-9,xmax=9,ymin=0,ymax=.7,
+xtick={-7,-5,-3,0,3,5,7},ytick={.25,.5},xlabel={$\nu$},title={$A(\omega)$}]
+\addplot[curve] coordinates {(-9,0)(-7,0)(-5,.5)(-3,0)(3,0)(5,.5)(7,0)(9,0)};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[base,width=.45\linewidth,height=4cm,xmin=-9,xmax=9,ymin=0,ymax=.7,
+xtick={-5,-3,0,3,5},ytick={.25,.5},xlabel={$\nu$},title={$B(\omega)$}]
+\addplot[curve] coordinates {(-9,0)(-5,0)(-5,.5)(-3,0)(3,0)(5,.5)(5,0)(9,0)};
+\end{axis}
+\end{tikzpicture}
+\par\medskip
+\begin{tikzpicture}
+\begin{axis}[base,width=.45\linewidth,height=4cm,xmin=-9,xmax=9,ymin=0,ymax=.38,
+xtick={-8,-6,-2,0,2,6,8},ytick={.25},xlabel={$\nu$},title={$C(\omega)$}]
+\addplot[curve] coordinates {(-9,0)(-8,0)(-8,.25)(-6,0)(-2,0)(-2,.25)(0,0)
+(2,.25)(2,0)(6,0)(8,.25)(8,0)(9,0)};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[base,width=.45\linewidth,height=4cm,xmin=-9,xmax=9,ymin=0,ymax=.38,
+xtick={-8,-6,-2,0,2,6,8},ytick={.25},xlabel={$\nu$},title={$Y(\omega)$}]
+\addplot[curve] coordinates {(-9,0)(-2,0)(-2,.25)(0,0)(2,.25)(2,0)(9,0)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+\exerciseentry{5-19}{取样频率与重建滤波器}
+已知模拟带限信号的最高频率$f_m=3\,\mathrm{kHz}$。
+\subq{1} 取样后的各谱像间隔为$f_s$，无混叠要求
+\[
+\boxed{f_s\ge2f_m=6\,\mathrm{kHz}.}
+\]
+$6\,\mathrm{kHz}$是理论奈奎斯特率；若要对带边可能含谱线的任意信号稳妥重建，
+通常取$f_s>6\,\mathrm{kHz}$，避免恰好落在临界情形。
+\subq{2} 理想重建低通必须保留原信号的整个频带，最小截止频率为
+\[
+\boxed{f_{c,\min}=f_m=3\,\mathrm{kHz}.}
+\]
+对于理想冲激取样，重建滤波器通带增益还应为取样周期$T_s$，以补偿频谱复制的$1/T_s$系数。
+\subq{3} 若按教材图解约定，将$f_c=6\,\mathrm{kHz}$视为滤波器不得纳入第一谱像的边界，
+则最近谱像的下边缘$f_s-f_m$应不低于$f_c$：
+\[
+f_s-f_m\ge f_c
+\quad\Longrightarrow\quad
+\boxed{f_{s,\min}=f_c+f_m=9\,\mathrm{kHz}.}
+\]
+实际应留出余量。若题目所说的“实际截止频率”仅指$-3\,\mathrm{dB}$频率，
+单凭该数值不能严格保证精确重建；还需要通带失真、过渡带及阻带衰减指标。
+$9\,\mathrm{kHz}$是上述频谱不重叠判据下的理论下界。
+
+\exerciseentry{5-20}{用傅里叶变换证明积分恒等式}
+证明$\int_{-\infty}^{\infty}\Sa^2(t)\,\dd t=\pi$。
+由$\sin t/t\longleftrightarrow\pi\rect(\omega/2)$，
+应用帕塞瓦尔等式：
+\[
+\int_{-\infty}^{\infty}|f(t)|^2\,\dd t
+=\frac1{2\pi}\int_{-\infty}^{\infty}|F(\omega)|^2\,\dd\omega.
+\]
+于是
+\[
+\boxed{\int_{-\infty}^{\infty}\Sa^2(t)\,\dd t
+=\frac1{2\pi}\int_{-1}^1\pi^2\,\dd\omega=\pi.}
+\]
+
+\exerciseentry{5-21}{四个系统的频率响应}
+\subq{1} $y(t)=x'(t)$。
+由微分性质$Y=j\omega X$，得到$\boxed{H(\omega)=j\omega}$。
+\subq{2} $y(t)=x(t-t_0)$。
+由时移性质，得到$\boxed{H(\omega)=e^{-j\omega t_0}}$。
+\subq{3} $\displaystyle y(t)=\int_{-\infty}^t x(\tau)\,\dd\tau$。
+此时$y=x*u$，故完整的广义函数频率响应为
+\[
+\boxed{H(\omega)=\pi\delta(\omega)+\PV\frac1{j\omega}.}
+\]
+对$\omega\ne0$，通常简写为$1/(j\omega)$；零频率的积分常量由下限$-\infty$及因果积分器决定。
+该积分器不是BIBO稳定系统，不能将零频率视为普通有限增益。
+\subq{4} $y''+3y'+2y=x'+4x$。
+在零状态条件下变换：
+\[
+[(j\omega)^2+3j\omega+2]Y=(j\omega+4)X,
+\]
+\[
+\boxed{H(\omega)=\frac{j\omega+4}{(j\omega)^2+3j\omega+2}
+=\frac{j\omega+4}{(j\omega+1)(j\omega+2)}.}
+\]
+
+\exerciseentry{5-22}{由三角波求频谱零值、谱积分与能量}
+题图为支撑区间$[-1,3]$、顶点$(1,6)$的三角波：
+\[
+f(t)=
+\begin{cases}
+3(t+1),&-1<t<1,\\
+3(3-t),&1<t<3,\\
+0,&\text{其他}.
+\end{cases}
+\]
+\subq{1} 零频率值等于信号面积：
+\[
+\boxed{F(0)=\int f(t)\,\dd t=\tfrac12\cdot4\cdot6=12.}
+\]
+\subq{2} 由反变换在$t=0$处的值，
+\[
+f(0)=\frac1{2\pi}\int_{-\infty}^{\infty}F(\omega)\,\dd\omega=3,
+\]
+\[
+\boxed{\int_{-\infty}^{\infty}F(\omega)\,\dd\omega=6\pi.}
+\]
+\subq{3} 利用关于$t=1$的对称性，并在左半段令$v=t+1$，能量为
+\[
+E=2\int_{-1}^1[3(t+1)]^2\,\dd t
+=18\int_0^2v^2\,\dd v=\boxed{48}.
+\]
+还可给出完整频谱用于核对：设$p(t)=u(t+1)-u(t-1)$，
+则$f(t)=3(p*p)(t-1)$，所以
+\[
+F(\omega)=12\Sa^2(\omega)e^{-j\omega}.
+\]
+其幅度为$12\Sa^2(\omega)$，非零处相位为$-\omega$（模$2\pi$）。
+
+\exerciseentry{5-23}{周期方波驱动串联RL电路}
+题图电路为$R=1\,\Omega$、$L=1\,\mathrm H$的串联电路，
+输出为回路电流$i(t)$。输入方波周期$T_1=2\pi$，每周期内
+\[
+u_s(t)=
+\begin{cases}
+U,&|t|<\pi/2,\\
+0,&\pi/2<|t|<\pi.
+\end{cases}
+\]
+图中幅值未标出，故保留$U$；若按单位电压，令$U=1\,\mathrm V$。
+以下求周期稳态电流；若另给起始状态，尚可叠加自然响应$Ce^{-t}$。
+
+\paragraph{电压的傅里叶级数}
+基本角频率$\omega_1=1\,\mathrm{rad/s}$，信号为偶函数。
+其系数为
+\[
+a_0=\frac U2,\qquad
+a_n=\frac{2U}{n\pi}\sin\frac{n\pi}{2},\qquad b_n=0.
+\]
+因此
+\[
+u_s(t)=\frac U2+\frac{2U}{\pi}
+\left(\cos t-\frac13\cos3t+\frac15\cos5t-\cdots\right).
+\]
+\paragraph{各次谐波通过RL电路}
+电路方程为$i'+i=u_s$，电压到电流的频率响应为
+\[
+H(\omega)=\frac1{1+j\omega},\qquad
+|H(n)|=\frac1{\sqrt{1+n^2}},\qquad
+\arg H(n)=-\arctan n.
+\]
+因此$n$次谐波电流为
+\[
+\boxed{i_n(t)=
+\frac{2U\sin(n\pi/2)}{n\pi\sqrt{1+n^2}}
+\cos(n t-\arctan n),\qquad n\ge1.}
+\]
+直流电流为$i_0=U/2$。前五次（$n=1,2,3,4,5$）分别为
+\begin{align*}
+i_1(t)&=\frac{2U}{\pi\sqrt2}\cos(t-\pi/4),\\
+i_2(t)&=0,\\
+i_3(t)&=-\frac{2U}{3\pi\sqrt{10}}\cos(3t-\arctan3),\\
+i_4(t)&=0,\\
+i_5(t)&=\frac{2U}{5\pi\sqrt{26}}\cos(5t-\arctan5).
+\end{align*}
+故包含直流并截断到第5次的近似为
+\[
+\boxed{\begin{aligned}
+i_{\le5}(t)=\frac U2+\frac{2U}{\pi}\bigg[
+&\frac{\cos(t-\pi/4)}{\sqrt2}
+-\frac{\cos(3t-\arctan3)}{3\sqrt{10}}\\
+&+\frac{\cos(5t-\arctan5)}{5\sqrt{26}}\bigg].
+\end{aligned}}
+\]
+如果“前五次谐波”指前五个非零交流谐波，则取$n=1,3,5,7,9$，统一写为
+\[
+\boxed{i_{\text{前5个非零}}(t)
+=\frac{2U}{\pi}\sum_{k=0}^{4}
+\frac{(-1)^k\cos[(2k+1)t-\arctan(2k+1)]}
+{(2k+1)\sqrt{1+(2k+1)^2}}.}
+\]
+如需包括直流，再加$U/2$。谐波频率越高，电感阻抗越大，所以电流的高次谐波比电压衰减得更快。
+\clearpage
+\endgroup

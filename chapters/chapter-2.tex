@@ -1,0 +1,475 @@
+% Adapted layout from 第二章习题解答/main.tex; solution text preserved.
+\begingroup
+\pgfplotsset{
+ signal/.style={axis lines=middle,axis line style={->},axis on top=true,
+ width=\linewidth,height=4.0cm,scale only axis=false,
+ tick label style={font=\small,fill=white,inner sep=1pt},label style={font=\small},
+ title style={font=\small},enlarge x limits=false,clip=false,
+ xlabel={$t$},scaled ticks=false},
+ curve/.style={very thick,blue!70!black,no marks},
+ stem/.style={ycomb,mark=*,mark size=1.8pt,thick,blue!70!black},
+ openpoint/.style={only marks,mark=o,mark size=2pt,mark options={fill=white},blue!70!black},
+ halfpoint/.style={only marks,mark=*,mark size=1.7pt,blue!70!black}
+}
+\chapter{信号}
+\noindent 本文覆盖题2-1至2-11，包含能量与功率计算、周期判断、信号变换波形、冲激运算及奇偶分解。
+\paragraph{能量与平均功率}
+连续时间信号采用
+\[
+E=\int_{-\infty}^{\infty}|f(t)|^2\,\dd t,\qquad
+P=\lim_{T\to\infty}\frac1{2T}\int_{-T}^{T}|f(t)|^2\,\dd t;
+\]
+离散时间信号采用
+\[
+E=\sum_{n=-\infty}^{\infty}|f(n)|^2,\qquad
+P=\lim_{N\to\infty}\frac1{2N+1}\sum_{n=-N}^{N}|f(n)|^2.
+\]
+$0<E<\infty$为能量信号；$0<P<\infty$为功率信号。
+题2-1(4)必须按上述双边平均定义计算，不能直接用正半轴平均代替。
+\paragraph{阶跃与端点}
+连续时间单位阶跃记为$u(t)$，本文取$u(0)=1/2$；离散时间阶跃满足$u(n)=1$（$n\ge0$）。
+题2-6原图未标跳变点的单点值，按左右极限平均值处理；分段式列出开区间，连续端点按连续延拓。
+波形中的竖直线表示跳变，不能理解为同一时刻有一段连续取值。
+\paragraph{冲激与离散单位样值}
+$\delta(t)$表示连续时间单位冲激，其箭头旁的数值表示权重，而非普通函数的高度。
+$\delta(n)$表示离散单位样值：$n=0$时为1，其余为0。
+未标出的离散样值均为零，离散图中的竖线不连接相邻样值。
+\clearpage
+\exerciseentry{2-1}{能量信号与功率信号}
+\subq{1}三角脉冲
+\[
+f_1(t)=\begin{cases}t,&0\le t<1,\\2-t,&1\le t<2,\\0,&\text{其他}.\end{cases}
+\]
+信号只在有限区间非零，直接积分：
+\[
+E_1=\int_0^1t^2\,\dd t+\int_1^2(2-t)^2\,\dd t
+=\frac13+\frac13=\boxed{\frac23}.
+\]
+故为\textbf{能量信号}，平均功率$P_1=0$。
+\subq{2}离散三角序列
+\[
+f_2(n)=\begin{cases}n,&0\le n<3,\\6-n,&3\le n\le6,\\0,&\text{其他}.\end{cases}
+\]
+$n=0,1,\ldots,6$对应样值$0,1,2,3,2,1,0$，于是
+\[
+E_2=0^2+1^2+2^2+3^2+2^2+1^2+0^2=\boxed{19}.
+\]
+故为\textbf{能量信号}，平均功率$P_2=0$。
+\subq{3}$f_3(t)=2\cos(2\pi t)+\sin(3\pi t)$。
+两分量周期为1与$2/3$，共同基本周期为$T_0=2$。
+在共同周期上，两分量的交叉项积分为零，所以
+\[
+\begin{aligned}
+P_3&=\frac12\int_0^2[2\cos(2\pi t)+\sin(3\pi t)]^2\,\dd t\\
+&=\frac{2^2}{2}+\frac{1^2}{2}=\boxed{\frac52}.
+\end{aligned}
+\]
+故为\textbf{功率信号}，总能量$E_3=\infty$。
+\subq{4}$f_4(n)=\cos(\pi n)u(n)=(-1)^nu(n)$。
+其平方模为$|f_4(n)|^2=u(n)$，故
+\[
+E_4=\sum_{n=0}^{\infty}1=\infty,\qquad
+P_4=\lim_{N\to\infty}\frac{N+1}{2N+1}=\boxed{\frac12}.
+\]
+因此它是\textbf{功率信号}，虽然它本身不是周期信号。
+若只在$n=0,\ldots,N$上平均会得到1，那是单边平均，不是本文使用的双边平均功率。
+
+\exerciseentry{2-2}{升余弦脉冲的总能量}
+已知$f(t)=\tfrac12[1+\cos(\pi t)]$（$-1\le t\le1$），区间外为零。
+\[
+\begin{aligned}
+E&=\frac14\int_{-1}^{1}\left[1+2\cos(\pi t)+\cos^2(\pi t)\right]\,\dd t\\
+&=\frac14\left[2+0+\int_{-1}^{1}\frac{1+\cos(2\pi t)}2\,\dd t\right]\\
+&=\frac14(2+1)=\boxed{\frac34}.
+\end{aligned}
+\]
+该信号是能量信号，平均功率为零。
+
+\exerciseentry{2-3}{周期性与基本周期}
+连续时间周期要求$f(t+T)=f(t)$对所有$t$成立；离散时间周期要求$f(n+N)=f(n)$对所有整数$n$成立，且$N$必须为正整数。
+\subq{1}$f_1(t)=\sin^2(2\pi t)$。
+利用$\sin^2\theta=(1-\cos2\theta)/2$，
+\[
+f_1(t)=\tfrac12[1-\cos(4\pi t)],\qquad\boxed{T_0=\tfrac12}.
+\]
+\subq{2}$f_2(t)=e^{-2t}\cos(\pi t)$。
+当$t\to+\infty$时$f_2(t)\to0$，但$f_2(0)=1$。若存在$T>0$，则$f_2(kT)=1$对所有正整数$k$成立，与衰减到零矛盾，故\textbf{非周期}。
+\subq{3}$f_3(t)=\cos(2t)+\sin(3t)$。
+两角频率为2和3，共同基频为1，要求$2T=2\pi k_1$、$3T=2\pi k_2$。
+最小正解为$k_1=2,k_2=3$，故
+\[
+\boxed{T_0=2\pi}.
+\]
+\subq{4}$f_4(t)=\sin t\,u(t)$。
+负半轴全零而正半轴不恒为零。若存在正周期，则任何非零样值向左平移足够多个周期后应仍非零，与负半轴全零矛盾，故\textbf{非周期}。
+\subq{5}$f_5(n)=\cos(\tfrac{7\pi}{15}n)$。
+要求$(7\pi/15)N=2\pi k$，即$7N=30k$。
+由于7和30互素，最小正整数周期为
+\[
+\boxed{N_0=30}.
+\]
+\subq{6}$f_6(n)=\sin(n/5)$。
+归一化频率$\Omega/(2\pi)=1/(10\pi)$为无理数，无法找到正整数$N,k$使$N/5=2\pi k$，故\textbf{非周期}。
+\subq{7}$f_7(n)=(-1)^n$。
+样值按$1,-1,1,-1,\ldots$重复，故
+\[
+\boxed{N_0=2}.
+\]
+\subq{8}$f_8(n)=\cos(\tfrac\pi2n)\sin(\tfrac\pi3n)$。
+两因子的周期分别为4、6，故12是乘积的一个周期。进一步，
+\[
+f_8(n)=\tfrac12\left[\sin\left(\tfrac{5\pi}6n\right)-\sin\left(\tfrac\pi6n\right)\right].
+\]
+这两个非零离散频率分量均要求周期为12的整数倍，故
+\[
+\boxed{N_0=12}.
+\]
+也可令$q=\sqrt3/2$，列出$n=0,\ldots,11$的样值
+\[
+0,\ 0,\ -q,\ 0,\ -q,\ 0,\ 0,\ 0,\ q,\ 0,\ q,\ 0,
+\]
+检查12的真因子$1,2,3,4,6$均不能成为该序列的周期。
+\begin{center}
+\begin{tabular}{ccccccccc}\toprule
+小题&(1)&(2)&(3)&(4)&(5)&(6)&(7)&(8)\\\midrule
+基本周期&$1/2$&无&$2\pi$&无&$30$&无&$2$&$12$\\\bottomrule
+\end{tabular}
+\end{center}
+
+\exerciseentry{2-4}{给定离散周期时的最小正角频率}
+对于非零正弦序列$\sin(\Omega n)$，周期条件为
+\[
+\Omega N=2\pi k,\qquad k\in\mathbb Z.
+\]
+所求是\textbf{最小正角频率}，取$k=1$得$\Omega_{\min}=2\pi/N$；此时$N$也恰为基本周期。
+因此
+\[
+\boxed{\begin{array}{c|c}
+N&\Omega_{\min}\ (\mathrm{rad/sample})\\\hline
+8&\pi/4\\[2pt]
+32&\pi/16\\[2pt]
+128&\pi/64
+\end{array}}
+\]
+$\Omega=0$产生恒零序列，不具有所给的非平凡基本周期，故不计入最小正频率。
+
+\exerciseentry{2-5}{衰减复指数及其包络}
+已知$f_1(t)=Ae^{\alpha t}\cos(\omega t)u(t)$、$f_2(t)=Ae^{\alpha t}\sin(\omega t)u(t)$，其中$\alpha<0,\omega>0,A\in\mathbb R$。
+\subq{1}以$f_1$为实部、$f_2$为虚部，有
+\[
+\begin{aligned}
+f(t)&=f_1(t)+jf_2(t)\\
+&=Ae^{\alpha t}[\cos(\omega t)+j\sin(\omega t)]u(t)\\
+&=\boxed{Ae^{(\alpha+j\omega)t}u(t)}.
+\end{aligned}
+\]
+\subq{2}包络为模值，不能随$A$取负：
+\[
+a(t)=\sqrt{f_1^2(t)+f_2^2(t)}=\boxed{|A|e^{\alpha t}u(t)}.
+\]
+当$A<0$时，它只使复信号相位相差$\pi$，不会改变包络的非负性。
+\subq{3}在$t<0$时$a(t)=0$；在$t>0$时，
+\[
+a'(t)=\alpha|A|e^{\alpha t}<0\quad(A\ne0).
+\]
+故包络在启动后从右极限$|A|$按指数单调衰减至0，时间常数为$\tau=-1/\alpha$。
+若$A=0$，包络恒为零。
+
+\exerciseentry{2-6}{连续时间信号变换后相乘}
+由题图，
+\[
+f_1(t)=\begin{cases}1-|t|,&|t|\le1,\\0,&|t|>1,\end{cases}\qquad
+f_2(t)=\begin{cases}-1,&-1<t<0,\\-2,&0<t<1,\\-1,&1<t<2,\\0,&t<-1\text{或}t>2.\end{cases}
+\]
+$f_2$的跳变点按左右极限平均值取值。
+解题时先确定两个因子的非零区间，再只在重叠区间内计算乘积。
+以下记各小题的结果为$y_k(t)$。
+\subq{1}$y_1(t)=f_1(t)f_2(t-1)$。
+两因子分别支撑于$[-1,1]$、$[0,3]$，重叠区间为$[0,1]$。
+在$0<t<1$上，$f_1(t)=1-t$、$f_2(t-1)=-1$，所以
+\[
+\boxed{y_1(t)=\begin{cases}t-1,&0<t<1,\\0,&t<0\text{或}t>1.\end{cases}}
+\]
+$t=0$处从0跳至$-1$，按约定$y_1(0)=-1/2$；$y_1(1)=0$。
+\subq{2}$y_2(t)=f_1(t-1)f_2(-t-1)$。
+两个支撑区间为$[0,2]$、$[-3,0]$，只在$t=0$接触，而$f_1(-1)=0$，故
+\[
+\boxed{y_2(t)=0.}
+\]
+\subq{3}$y_3(t)=f_1(t+1)f_2(t-2)$。
+两个支撑区间为$[-2,0]$、$[1,4]$，没有重叠，故
+\[
+\boxed{y_3(t)=0.}
+\]
+\subq{4}$y_4(t)=f_1(t)f_2(-t-1)$。
+支撑区间重叠于$[-1,0]$。在$-1<t<0$上，$f_1(t)=1+t$、$f_2(-t-1)=-1$，故
+\[
+\boxed{y_4(t)=\begin{cases}-1-t,&-1<t<0,\\0,&t<-1\text{或}t>0.\end{cases}}
+\]
+$y_4(-1)=0$，$y_4(0)=-1/2$；在$t=0$处由左极限$-1$跳回0。
+\subq{5}$y_5(t)=f_1(2t)f_2(\tfrac12t-1)$。
+支撑区间分别为$[-1/2,1/2]$与$[0,6]$，重叠于$[0,1/2]$。
+该区间内部第二因子为$-1$，第一因子为$1-2t$，故
+\[
+\boxed{y_5(t)=\begin{cases}2t-1,&0<t<1/2,\\0,&t<0\text{或}t>1/2.\end{cases}}
+\]
+$y_5(0)=-1/2$，$y_5(1/2)=0$。
+\subq{6}$y_6(t)=f_1(-2t+1)f_2(\tfrac12t-1)$。
+第一因子支撑于$[0,1]$，在$t=1/2$处达到峰值1；这一区间内第二因子为$-1$，所以
+\[
+\boxed{y_6(t)=\begin{cases}-2t,&0\le t\le1/2,\\2t-2,&1/2<t\le1,\\0,&\text{其他}.\end{cases}}
+\]
+结果是顶点为$(0,0),(1/2,-1),(1,0)$的倒三角脉冲。
+\subq{7}$y_7(t)=f_1(\tfrac12t)f_2(2-t)$。
+两个支撑区间为$[-2,2]$与$[0,3]$，重叠于$[0,2]$。
+在$0<t<1$上，$f_2(2-t)=-1$；在$1<t<2$上，$f_2(2-t)=-2$。
+因此
+\[
+\boxed{y_7(t)=\begin{cases}\tfrac12t-1,&0<t<1,\\t-2,&1<t<2,\\0,&t<0\text{或}t>2.\end{cases}}
+\]
+在$t=1$处，左极限为$-1/2$、右极限为$-1$；按约定
+$y_7(0)=-1/2$、$y_7(1)=-3/4$，并有$y_7(2)=0$。
+
+\subsection*{题2-6：七个乘积信号的波形}
+下图竖线表示跳变，跳变点的单点取值按前文约定；其余曲线均由相应分段式精确绘制。
+\begin{center}
+\begin{minipage}{.48\linewidth}
+\begin{tikzpicture}\begin{axis}[signal,title={(1) $f_1(t)f_2(t-1)$},xmin=-.5,xmax=1.5,ymin=-1.3,ymax=.35,xtick={0,1},ytick={-1}]
+\addplot[curve] coordinates {(-.4,0)(0,0)(0,-1)(1,0)(1.4,0)};
+\end{axis}\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}{.48\linewidth}
+\begin{tikzpicture}\begin{axis}[signal,title={(2) $f_1(t-1)f_2(-t-1)$},xmin=-1,xmax=2,ymin=-1.3,ymax=.35,xtick={0,1},ytick={-1}]
+\addplot[curve] coordinates {(-.9,0)(1.9,0)};\node[blue!70!black] at (axis cs:.8,-.55) {$y_2(t)=0$};
+\end{axis}\end{tikzpicture}
+\end{minipage}
+\par\medskip
+\begin{minipage}{.48\linewidth}
+\begin{tikzpicture}\begin{axis}[signal,title={(3) $f_1(t+1)f_2(t-2)$},xmin=-1,xmax=2,ymin=-1.3,ymax=.35,xtick={0,1},ytick={-1}]
+\addplot[curve] coordinates {(-.9,0)(1.9,0)};\node[blue!70!black] at (axis cs:.8,-.55) {$y_3(t)=0$};
+\end{axis}\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}{.48\linewidth}
+\begin{tikzpicture}\begin{axis}[signal,title={(4) $f_1(t)f_2(-t-1)$},xmin=-1.5,xmax=.7,ymin=-1.3,ymax=.35,xtick={-1,0},ytick={-1}]
+\addplot[curve] coordinates {(-1.4,0)(-1,0)(0,-1)(0,0)(.6,0)};
+\end{axis}\end{tikzpicture}
+\end{minipage}
+\par\medskip
+\begin{minipage}{.48\linewidth}
+\begin{tikzpicture}\begin{axis}[signal,title={(5) $f_1(2t)f_2(t/2-1)$},xmin=-.3,xmax=.9,ymin=-1.3,ymax=.35,xtick={0,.5},xticklabels={$0$,$1/2$},ytick={-1}]
+\addplot[curve] coordinates {(-.25,0)(0,0)(0,-1)(.5,0)(.85,0)};
+\end{axis}\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}{.48\linewidth}
+\begin{tikzpicture}\begin{axis}[signal,title={(6) $f_1(1-2t)f_2(t/2-1)$},xmin=-.3,xmax=1.3,ymin=-1.3,ymax=.35,xtick={0,.5,1},xticklabels={$0$,$1/2$,$1$},ytick={-1}]
+\addplot[curve] coordinates {(-.25,0)(0,0)(.5,-1)(1,0)(1.25,0)};
+\end{axis}\end{tikzpicture}
+\end{minipage}
+\par\medskip
+\begin{minipage}{.55\linewidth}
+\begin{tikzpicture}\begin{axis}[signal,title={(7) $f_1(t/2)f_2(2-t)$},xmin=-.5,xmax=2.5,ymin=-1.3,ymax=.35,xtick={0,1,2},ytick={-1,-.5},yticklabels={$-1$,$-1/2$}]
+\addplot[curve] coordinates {(-.4,0)(0,0)(0,-1)(1,-.5)(1,-1)(2,0)(2.4,0)};
+\end{axis}\end{tikzpicture}
+\end{minipage}
+\end{center}
+
+\exerciseentry{2-7}{含跳变信号的导数}
+由题图可写出普通函数部分
+\[
+f(t)=\begin{cases}0,&t<0,\\1+2t,&0<t<1,\\1,&1<t<2,\\3-t,&2<t<3,\\0,&t>3.\end{cases}
+\]
+普通区间内的斜率依次为$0,2,0,-1,0$。
+另外，$t=0$处跳变量为$1-0=1$，$t=1$处跳变量为$1-3=-2$，
+因此导数必须包含$\delta(t)-2\delta(t-1)$。
+$t=2,3$处函数连续，只有斜率变化，不产生冲激。
+所以广义函数意义下
+\[
+\boxed{y(t)=f'(t)=2[u(t)-u(t-1)]-[u(t-2)-u(t-3)]
++\delta(t)-2\delta(t-1).}
+\]
+亦可令$r(t)=tu(t)$，把原信号写为
+\[
+f(t)=u(t)+2r(t)-2u(t-1)-2r(t-1)-r(t-2)+r(t-3),
+\]
+利用$u'=\delta,r'=u$逐项求导，得到同一结果。
+\begin{center}
+\begin{minipage}{.48\linewidth}
+\begin{tikzpicture}\begin{axis}[signal,title={普通函数部分},xmin=-.5,xmax=3.6,ymin=-1.5,ymax=2.7,xtick={0,1,2,3},ytick={-1,2}]
+\addplot[curve] coordinates {(-.4,0)(0,0)(0,2)(1,2)(1,0)(2,0)(2,-1)(3,-1)(3,0)(3.4,0)};
+\end{axis}\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}{.48\linewidth}
+\begin{tikzpicture}\begin{axis}[signal,title={冲激部分（标注为权重）},xmin=-.5,xmax=3.6,ymin=-2.7,ymax=1.7,xtick={0,1,2,3},ytick=\empty]
+\draw[-{Latex[length=2.5mm]},red!70!black,very thick] (axis cs:0,0)--(axis cs:0,1) node[above right,font=\small] {$1$};
+\draw[-{Latex[length=2.5mm]},red!70!black,very thick] (axis cs:1,0)--(axis cs:1,-2) node[below,font=\small] {$-2$};
+\end{axis}\end{tikzpicture}
+\end{minipage}
+\end{center}
+两部分相加即为$y(t)$。作为核验，导数的总积分为$2-1+1-2=0$，
+与$f(+\infty)-f(-\infty)=0$一致。
+
+\exerciseentry{2-8}{离散时间信号的抽取、移位、反折与运算}
+原图样值可写为
+\[
+f_1(n)=\begin{cases}|n|,&|n|\le3,\\0,&|n|>3,\end{cases}\qquad
+f_2(n)=\begin{cases}-1,&-4\le n\le-1,\\1,&1\le n\le4,\\0,&\text{其他}.\end{cases}
+\]
+所有下标均为整数。先将自变量变换为原序列下标，再读取该下标处的样值；不能对图上相邻点作连续插值。
+\subq{1}$y_1(n)=f_1(2n)$。
+只有$n=-1,1$对应原序列的非零偶数下标$-2,2$，故
+\[
+\boxed{y_1(n)=2\delta(n+1)+2\delta(n-1).}
+\]
+\subq{2}$y_2(n)=f_1(3n-1)$。
+由$-3\le3n-1\le3$得$n=0,1$；相应原下标为$-1,2$，样值为1、2，故
+\[
+\boxed{y_2(n)=\delta(n)+2\delta(n-1).}
+\]
+\subq{3}$y_3(n)=f_2(1-n)$。
+当$1\le1-n\le4$时输出为1，即$-3\le n\le0$；
+当$-4\le1-n\le-1$时输出为$-1$，即$2\le n\le5$。所以
+\[
+\boxed{y_3(n)=\begin{cases}1,&-3\le n\le0,\\-1,&2\le n\le5,\\0,&\text{其他}.\end{cases}}
+\]
+注意$n=1$对应原序列下标0，该点仍为零。
+\subq{4}$y_4(n)=f_2(2-2n)$。
+$2-2n$只能取偶数。在原正值区间取到4、2，对应$n=-1,0$；
+在负值区间取到$-2,-4$，对应$n=2,3$。因此
+\[
+\boxed{y_4(n)=\delta(n+1)+\delta(n)-\delta(n-2)-\delta(n-3).}
+\]
+\subq{5}$y_5(n)=f_1(n-2)+f_2(n+2)$。
+$f_1(n-2)$向右移2点，$f_2(n+2)$向左移2点。逐点相加：
+\begin{center}\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{c|rrrrrrrrrrrr}
+$n$&$-6$&$-5$&$-4$&$-3$&$-2$&$-1$&$0$&$1$&$2$&$3$&$4$&$5$\\\hline
+$f_1(n-2)$&0&0&0&0&0&3&2&1&0&1&2&3\\
+$f_2(n+2)$&$-1$&$-1$&$-1$&$-1$&0&1&1&1&1&0&0&0\\\hline
+$y_5(n)$&$-1$&$-1$&$-1$&$-1$&0&4&3&2&1&1&2&3
+\end{tabular}
+\end{center}
+表外样值为零。也可表示为
+\[
+\boxed{y_5(n)=\begin{cases}
+-1,&-6\le n\le-3,\\3-n,&-1\le n\le2,\\n-2,&3\le n\le5,\\0,&\text{其他}.
+\end{cases}}
+\]
+\subq{6}$y_6(n)=f_1(n+2)f_2(n-2)$。
+第一因子的支撑范围为$[-5,1]$，第二因子在$[-2,1]$上为$-1$、在$[3,6]$上为1。
+只有$n=-2,-1,0,1$可能相乘非零，但$n=-2$时第一因子为0，故
+\[
+\boxed{y_6(n)=-\delta(n+1)-2\delta(n)-3\delta(n-1).}
+\]
+
+\Needspace{7cm}
+\subsection*{题2-8：六个结果序列的波形}
+圆点给出各整数时刻的样值，未标出的样值均为零。第五幅图的横轴刻度较密，已保留全部非零样值及中间的零样值。
+\begin{center}
+\begin{minipage}{.48\linewidth}
+\begin{tikzpicture}\begin{axis}[signal,height=4.0cm,xlabel={$n$},title={(1) $f_1(2n)$},xmin=-3,xmax=3,ymin=-.5,ymax=2.8,xtick={-2,-1,0,1,2},ytick={1,2}]
+\addplot[stem] coordinates {(-2,0)(-1,2)(0,0)(1,2)(2,0)};
+\end{axis}\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}{.48\linewidth}
+\begin{tikzpicture}\begin{axis}[signal,height=4.0cm,xlabel={$n$},title={(2) $f_1(3n-1)$},xmin=-2,xmax=3,ymin=-.5,ymax=2.8,xtick={-1,0,1,2},ytick={1,2}]
+\addplot[stem] coordinates {(-1,0)(0,1)(1,2)(2,0)};
+\end{axis}\end{tikzpicture}
+\end{minipage}
+\par\bigskip
+\begin{minipage}{.48\linewidth}
+\begin{tikzpicture}\begin{axis}[signal,height=4.0cm,xlabel={$n$},title={(3) $f_2(1-n)$},xmin=-4.4,xmax=6.4,ymin=-1.5,ymax=1.6,xtick={-3,-2,-1,0,1,2,3,4,5},ytick={-1,1},tick label style={font=\scriptsize,fill=white,inner sep=.6pt}]
+\addplot[stem] coordinates {(-4,0)(-3,1)(-2,1)(-1,1)(0,1)(1,0)(2,-1)(3,-1)(4,-1)(5,-1)(6,0)};
+\end{axis}\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}{.48\linewidth}
+\begin{tikzpicture}\begin{axis}[signal,height=4.0cm,xlabel={$n$},title={(4) $f_2(2-2n)$},xmin=-2.5,xmax=4.5,ymin=-1.5,ymax=1.6,xtick={-1,0,1,2,3},ytick={-1,1}]
+\addplot[stem] coordinates {(-2,0)(-1,1)(0,1)(1,0)(2,-1)(3,-1)(4,0)};
+\end{axis}\end{tikzpicture}
+\end{minipage}
+\par\bigskip
+\begin{minipage}{.48\linewidth}
+\begin{tikzpicture}\begin{axis}[signal,height=4.0cm,xlabel={$n$},title={(5) $f_1(n-2)+f_2(n+2)$},xmin=-7,xmax=6.5,ymin=-1.7,ymax=4.8,xtick={-6,-4,-2,0,2,4,5},ytick={-1,1,2,3,4},tick label style={font=\scriptsize,fill=white,inner sep=.6pt}]
+\addplot[stem] coordinates {(-6,-1)(-5,-1)(-4,-1)(-3,-1)(-2,0)(-1,4)(0,3)(1,2)(2,1)(3,1)(4,2)(5,3)(6,0)};
+\end{axis}\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}{.48\linewidth}
+\begin{tikzpicture}\begin{axis}[signal,height=4.0cm,xlabel={$n$},title={(6) $f_1(n+2)f_2(n-2)$},xmin=-2.5,xmax=2.5,ymin=-3.8,ymax=.8,xtick={-2,-1,0,1,2},ytick={-3,-2,-1}]
+\addplot[stem] coordinates {(-2,0)(-1,-1)(0,-2)(1,-3)(2,0)};
+\end{axis}\end{tikzpicture}
+\end{minipage}
+\end{center}
+
+\exerciseentry{2-9}{阶跃复合自变量的波形}
+\subq{1}$f_1(t)=5u(-t-1)$。
+阶跃在其自变量为正时为1。由$-t-1>0$得$t<-1$，故
+\[
+\boxed{f_1(t)=\begin{cases}5,&t<-1,\\0,&t>-1,\end{cases}\qquad f_1(-1)=\frac52.}
+\]
+\subq{2}$f_2(t)=u(t^2+5t+4)$。
+因式分解$t^2+5t+4=(t+1)(t+4)$，二次式在两根外为正、两根之间为负，所以
+\[
+\boxed{f_2(t)=\begin{cases}1,&t<-4\text{或}t>-1,\\0,&-4<t<-1,\end{cases}\qquad
+f_2(-4)=f_2(-1)=\frac12.}
+\]
+可等价写成$f_2(t)=u(-t-4)+u(t+1)$。
+\begin{center}
+\begin{minipage}{.48\linewidth}
+\begin{tikzpicture}\begin{axis}[signal,height=3.5cm,title={(1) $5u(-t-1)$},xmin=-3.5,xmax=1,ymin=-1,ymax=6.3,xtick={-3,-2,-1,0},ytick={2.5,5},yticklabels={$5/2$,$5$}]
+\addplot[curve] coordinates {(-3.3,5)(-1,5)};\addplot[curve] coordinates {(-1,0)(.8,0)};
+\addplot[openpoint] coordinates {(-1,5)(-1,0)};\addplot[halfpoint] coordinates {(-1,2.5)};
+\end{axis}\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}{.48\linewidth}
+\begin{tikzpicture}\begin{axis}[signal,height=3.5cm,title={(2) $u(t^2+5t+4)$},xmin=-5.6,xmax=1,ymin=-.3,ymax=1.4,xtick={-4,-1,0},ytick={.5,1},yticklabels={$1/2$,$1$}]
+\addplot[curve] coordinates {(-5.4,1)(-4,1)};\addplot[curve] coordinates {(-4,0)(-1,0)};\addplot[curve] coordinates {(-1,1)(.8,1)};
+\addplot[openpoint] coordinates {(-4,1)(-4,0)(-1,0)(-1,1)};\addplot[halfpoint] coordinates {(-4,.5)(-1,.5)};
+\end{axis}\end{tikzpicture}
+\end{minipage}
+\end{center}
+
+\exerciseentry{2-10}{冲激信号的反折与尺度变换}
+已知$f(1-2t)=2\delta(t-1)$，求$f(t)$。
+令$\tau=1-2t$，则$t=(1-\tau)/2$。因此
+\[
+\begin{aligned}
+f(\tau)&=2\delta\left(\frac{1-\tau}{2}-1\right)
+=2\delta\left(-\frac{\tau+1}{2}\right)\\
+&=2\times2\delta(\tau+1)=4\delta(\tau+1).
+\end{aligned}
+\]
+这里使用了$\delta(a\tau)=\delta(\tau)/|a|$。把变量名换回$t$，得
+\[
+\boxed{f(t)=4\delta(t+1).}
+\]
+代回检验：$f(1-2t)=4\delta(2-2t)=2\delta(t-1)$，符合题意。
+
+\exerciseentry{2-11}{信号的偶分量与奇分量}
+对任意$f(t)$，
+\[
+\boxed{f_{\mathrm e}(t)=\frac{f(t)+f(-t)}2,\qquad
+f_{\mathrm o}(t)=\frac{f(t)-f(-t)}2.}
+\]
+\subq{1}$f_1(t)=e^{-2t}\sin t$。
+因为$f_1(-t)=-e^{2t}\sin t$，所以
+\[
+\boxed{f_{1\mathrm e}(t)=\frac{e^{-2t}-e^{2t}}2\sin t=-\sinh(2t)\sin t,}
+\]
+\[
+\boxed{f_{1\mathrm o}(t)=\frac{e^{-2t}+e^{2t}}2\sin t=\cosh(2t)\sin t.}
+\]
+$\sinh(2t)$和$\sin t$均为奇函数，其乘积为偶函数；$\cosh(2t)$为偶函数，与$\sin t$相乘为奇函数。
+\subq{2}$f_2(t)=(1+t^3)\sin^2(5t)$。
+$\sin^2(5t)$为偶函数，$t^3$为奇函数，故直接分解为
+\[
+\boxed{f_{2\mathrm e}(t)=\sin^2(5t),\qquad f_{2\mathrm o}(t)=t^3\sin^2(5t).}
+\]
+\subq{3}$f_3(t)=\cos t+\sin t+\sin t\cos t$。
+$\cos t$为偶函数；$\sin t$以及$\sin t\cos t$均为奇函数，所以
+\[
+\boxed{f_{3\mathrm e}(t)=\cos t,\qquad
+f_{3\mathrm o}(t)=\sin t+\sin t\cos t=\sin t+\tfrac12\sin(2t).}
+\]
+上述每组均满足$f_{\mathrm e}+f_{\mathrm o}=f$、$f_{\mathrm e}(-t)=f_{\mathrm e}(t)$、$f_{\mathrm o}(-t)=-f_{\mathrm o}(t)$。
+\clearpage
+\endgroup

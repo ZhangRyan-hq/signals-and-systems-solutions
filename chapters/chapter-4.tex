@@ -1,0 +1,925 @@
+% Adapted layout from 第四章习题解答/main.tex; solution text preserved.
+\begingroup
+\chapter{线性时不变系统的时域分析}
+\noindent 本文依据本次讨论提供的题目截图整理，给出主要推导、结果和必要的概念说明。
+题4-2采用“零输入响应与零状态响应合成”的方法；题4-11采用奇异项匹配与跳变量法，不使用拉普拉斯变换。
+\paragraph{记号与约定}
+$u(t)$、$u(n)$分别表示连续、离散单位阶跃，离散阶跃取$u(0)=1$；
+$\delta(t)$、$\delta(n)$分别表示单位冲激与单位样值。
+零输入响应记为$y_{\zi}$，零状态响应记为$y_{\zs}$。
+对于非零初始状态，若只求激励加入后的响应，公式限定在$t\ge0$或$n\ge0$；
+教材有时在这类公式后乘$u$，仅表示截取响应区间，不能据此反推起始状态为零。
+
+\paragraph{两种不同的分解}
+完全响应既可写为$y=y_{\zi}+y_{\zs}$，也可按齐次解与特解写为“自由响应＋强迫响应”。
+暂态与稳态按长期是否衰减划分。这两套划分通常不能一一对应。
+\clearpage
+\exerciseentry{4-1}{齐次解形式与特解}
+对含$u(t)$的方程，先在$t>0$上求解；齐次解由特征根确定，特解采用待定系数法。
+
+\subq{1} $y'+2y=2+e^{-3t}+\sin2t$。
+特征根为$-2$，故$y_h=Ce^{-2t}$。
+设$y_p=A+Be^{-3t}+M\cos2t+N\sin2t$，比较系数得
+\[
+2A=2,\quad -B=1,\quad 2M+2N=0,\quad -2M+2N=1.
+\]
+因此
+\[
+\boxed{y_h=Ce^{-2t},\qquad
+y_p=1-e^{-3t}-\tfrac14\cos2t+\tfrac14\sin2t.}
+\]
+\subq{2} $y''+2y'+5y=e^{-4t}u(t)$。
+特征根为$-1\pm2j$。设$y_p=Ae^{-4t}$，有$(16-8+5)A=1$，故
+\[
+\boxed{y_h=e^{-t}(C_1\cos2t+C_2\sin2t),\qquad y_p=\tfrac1{13}e^{-4t}.}
+\]
+\subq{3} $y''+2y'+y=e^{-2t}u(t)$。
+特征根$-1$为二重根。设$y_p=Ae^{-2t}$，有$(4-4+1)A=1$，故
+\[
+\boxed{y_h=(C_1+C_2t)e^{-t},\qquad y_p=e^{-2t}.}
+\]
+重根影响齐次解；只有试设的特解与齐次解重合时，特解才需额外乘$t$。
+\subq{4} $y''+6y'+5y=tu(t)$。
+特征根为$-1,-5$。设$y_p=At+B$，有$5A=1,\ 6A+5B=0$，故
+\[
+\boxed{y_h=C_1e^{-t}+C_2e^{-5t},\qquad y_p=\tfrac15t-\tfrac6{25}.}
+\]
+\paragraph{全时间轴上的特解}
+以上（2）--（4）的简洁特解仅用于$t>0$。若要求在整个时间轴上满足原方程，
+可分别选取下列因果特解：
+\begin{align*}
+(2)\quad y_p&=\tfrac1{13}\left[e^{-4t}-e^{-t}\cos2t+\tfrac32e^{-t}\sin2t\right]u(t),\\
+(3)\quad y_p&=\left[e^{-2t}+(t-1)e^{-t}\right]u(t),\\
+(4)\quad y_p&=\left[\tfrac t5-\tfrac6{25}+\tfrac14e^{-t}-\tfrac1{100}e^{-5t}\right]u(t).
+\end{align*}
+它们的括号内函数及其一阶导数在$0_+$处均为零，求导不会引入额外冲激。
+
+\exerciseentry{4-2}{用零输入与零状态响应合成完全响应}
+已知
+\[
+y''+3y'+2y=4u(t),\qquad y(0_+)=3,\quad y'(0_+)=0.
+\]
+以下公式限定在$t\ge0$。
+\paragraph{零输入响应}
+输入置零，保留初始状态。特征方程$(\lambda+1)(\lambda+2)=0$，
+故$y_{\zi}=Ae^{-t}+Be^{-2t}$。由
+\[
+A+B=3,\qquad -A-2B=0
+\]
+得
+\[
+\boxed{y_{\zi}=6e^{-t}-3e^{-2t}.}
+\]
+\paragraph{零状态响应}
+保留输入，初始状态置零。本题右端无冲激，因此
+$y_{\zs}(0_+)=y_{\zs}'(0_+)=0$。
+常数特解为$2$，设$y_{\zs}=Ce^{-t}+De^{-2t}+2$，则
+\[
+C+D+2=0,\qquad -C-2D=0.
+\]
+于是
+\[
+\boxed{y_{\zs}=2-4e^{-t}+2e^{-2t}.}
+\]
+\paragraph{完全响应及分类}
+\[
+\boxed{y=y_{\zi}+y_{\zs}=2+2e^{-t}-e^{-2t}.}
+\]
+\begin{center}
+\begin{tabular}{ll}
+\toprule 类别 & 表达式\\ \midrule
+自由响应 & $2e^{-t}-e^{-2t}$\\
+强迫响应 & $2$\\
+暂态响应 & $2e^{-t}-e^{-2t}$\\
+稳态响应 & $2$\\ \bottomrule
+\end{tabular}
+\end{center}
+零状态响应也含有齐次解形式的指数项，用来满足零初始条件。
+
+\exerciseentry{4-3}{激励加入后的初始状态}
+已知
+\[
+y''+6y'+3y=x'+2x,\qquad y(0_-)=1,\quad y'(0_-)=2.
+\]
+记$\Delta y=y(0_+)-y(0_-)$、$\Delta y'=y'(0_+)-y'(0_-)$。
+若$y$本身不含冲激，左端的奇异项为
+\[
+\boxed{\Delta y\,\delta'(t)+(\Delta y'+6\Delta y)\delta(t).}
+\]
+其中$y'(0_\pm)$指两侧普通导数的极限。
+\subq{1} $x=2\delta$，右端为$2\delta'+4\delta$，所以
+\[
+\Delta y=2,\quad\Delta y'+6\Delta y=4
+\quad\Longrightarrow\quad
+\boxed{y(0_+)=3,\quad y'(0_+)=-6.}
+\]
+\subq{2} $x=e^{-4t}u(t)$，右端为$\delta(t)-2e^{-4t}u(t)$。故
+\[
+\Delta y=0,\quad\Delta y'=1
+\quad\Longrightarrow\quad
+\boxed{y(0_+)=1,\quad y'(0_+)=3.}
+\]
+\subq{3} $x=tu(t)$，利用$t\delta(t)=0$，有$x'+2x=(1+2t)u(t)$，
+不含冲激及其导数。因此
+\[
+\boxed{y(0_+)=1,\quad y'(0_+)=2.}
+\]
+
+\exerciseentry{4-4}{含输入导数的完全响应}
+已知
+\[
+y''+9y'+14y=2x',\quad x=e^{-t}u(t),\quad
+y(0_-)=5,\quad y'(0_-)=0.
+\]
+右端为$2\delta(t)-2e^{-t}u(t)$，匹配奇异项：
+\[
+\Delta y=0,\qquad \Delta y'+9\Delta y=2.
+\]
+故$y(0_+)=5,\ y'(0_+)=2$。
+对$t>0$，特征根为$-2,-7$，特解为$-\frac13e^{-t}$，于是
+\[
+y=C_1e^{-2t}+C_2e^{-7t}-\tfrac13e^{-t}.
+\]
+由$C_1+C_2=\frac{16}{3}$、$-2C_1-7C_2=\frac53$，得
+\[
+\boxed{y(t)=\tfrac{39}{5}e^{-2t}-\tfrac{37}{15}e^{-7t}-\tfrac13e^{-t},
+\qquad t\ge0.}
+\]
+
+\exerciseentry{4-5}{利用线性关系分解响应}
+相同初始条件下，输入$x(t)$时
+$y_1=(2e^{-2t}+4e^{-3t})u(t)$；输入$3x(t)$时
+$y_2=12e^{-3t}u(t)$。设零输入响应为$a$，输入$x$对应的零状态响应为$b$，则
+\[
+a+b=y_1,\qquad a+3b=y_2.
+\]
+因此
+\[
+b=\tfrac12(y_2-y_1)=(-e^{-2t}+4e^{-3t})u(t),\qquad
+a=3e^{-2t}u(t).
+\]
+输入改为$-2x(t)$时，
+\[
+\boxed{y_{\zi}=3e^{-2t}u(t),\qquad
+y_{\zs}=(2e^{-2t}-8e^{-3t})u(t),}
+\]
+\[
+\boxed{y=(5e^{-2t}-8e^{-3t})u(t).}
+\]
+这些带$u(t)$的完全响应与零输入响应按教材习惯表示$t\ge0$部分。
+
+\exerciseentry{4-6}{三种激励下的响应分解}
+已知
+\[
+y''+6y'+5y=3x'+x,\qquad y(0_-)=3,\quad y'(0_-)=1.
+\]
+以下响应写在$t\ge0$。零输入响应的特征根为$-1,-5$，由
+$A+B=3,\ -A-5B=1$，三种激励均有
+\[
+\boxed{y_{\zi}=4e^{-t}-e^{-5t}.}
+\]
+为求零状态响应，先令$x=\delta$。匹配
+$h''+6h'+5h=3\delta'+\delta$得
+$h(0_+)=3,\ h'(0_+)=-17$，所以
+\[
+h(t)=\left(-\tfrac12e^{-t}+\tfrac72e^{-5t}\right)u(t).
+\]
+\subq{1} $x=u(t)$。对$h$积分，
+\[
+\boxed{y_{\zs}=\tfrac15+\tfrac12e^{-t}-\tfrac7{10}e^{-5t},}
+\qquad
+\boxed{y=\tfrac15+\tfrac92e^{-t}-\tfrac{17}{10}e^{-5t}.}
+\]
+\subq{2} $x=e^{-2t}u(t)$。由$y_{\zs}=h*x$，
+\[
+\boxed{y_{\zs}=-\tfrac12e^{-t}+\tfrac53e^{-2t}-\tfrac76e^{-5t},}
+\]
+\[
+\boxed{y=\tfrac72e^{-t}+\tfrac53e^{-2t}-\tfrac{13}{6}e^{-5t}.}
+\]
+\subq{3} $x=2u(t-2)+4e^{-2t}u(t)$。
+记延迟阶跃产生的响应为
+\[
+d(t)=\left[\tfrac25+e^{-(t-2)}-\tfrac75e^{-5(t-2)}\right]u(t-2).
+\]
+利用线性、时不变性，
+\[
+\boxed{y_{\zs}=-2e^{-t}+\tfrac{20}{3}e^{-2t}-\tfrac{14}{3}e^{-5t}+d(t),}
+\]
+\[
+\boxed{y=2e^{-t}+\tfrac{20}{3}e^{-2t}-\tfrac{17}{3}e^{-5t}+d(t).}
+\]
+叠加的是零状态响应，零输入响应只加一次。
+
+\exerciseentry{4-7}{由积分器模拟图求响应}
+模拟图中，输入增益为$2$，两个串联积分器输出依次为$y'$和$y$；
+反馈增益分别为$-4$和$-3$。故
+\[
+y''=2x-4y'-3y,\qquad
+\boxed{y''+4y'+3y=2x.}
+\]
+已知$x=(e^{-2t}+\sin t)u(t)$，$y(0_-)=2,\ y'(0_-)=4$。
+右端不含冲激，故$0_+$初始值与$0_-$相同。
+\paragraph{零输入响应}
+$y_{\zi}=Ae^{-t}+Be^{-3t}$，由$A+B=2,\ -A-3B=4$得
+\[
+\boxed{y_{\zi}=5e^{-t}-3e^{-3t}.}
+\]
+\paragraph{零状态响应}
+对$t>0$，设特解$Ke^{-2t}+M\sin t+N\cos t$，代入得
+\[
+K=-2,\qquad 2M-4N=2,\qquad 4M+2N=0.
+\]
+故特解为$-2e^{-2t}+\frac15\sin t-\frac25\cos t$。
+再加入齐次解并施加零初始条件，得到
+\[
+\boxed{y_{\zs}=\tfrac32e^{-t}-2e^{-2t}+\tfrac9{10}e^{-3t}
++\tfrac15\sin t-\tfrac25\cos t.}
+\]
+\paragraph{完全响应与分类}
+\[
+\boxed{y=\tfrac{13}{2}e^{-t}-2e^{-2t}-\tfrac{21}{10}e^{-3t}
++\tfrac15\sin t-\tfrac25\cos t,\quad t\ge0.}
+\]
+\begin{align*}
+y_{\text{自由}}&=\tfrac{13}{2}e^{-t}-\tfrac{21}{10}e^{-3t},\\
+y_{\text{强迫}}&=-2e^{-2t}+\tfrac15\sin t-\tfrac25\cos t,\\
+y_{\text{暂态}}&=\tfrac{13}{2}e^{-t}-2e^{-2t}-\tfrac{21}{10}e^{-3t},\\
+y_{\text{稳态}}&=\tfrac15\sin t-\tfrac25\cos t.
+\end{align*}
+$-2e^{-2t}$既属于强迫响应，也属于暂态响应。
+
+\exerciseentry{4-8}{经典法求差分方程的完全解}
+以下结果均用于$n\ge0$。
+\subq{1} $y(n)+3y(n-1)=4u(n),\ y(0)=3$。
+特征根为$-3$，常数特解为$1$。由$C+1=3$，
+\[
+\boxed{y(n)=2(-3)^n+1.}
+\]
+\subq{2} $y(n)+6y(n-1)+5y(n-2)=21\cdot2^nu(n)$，
+$y(0)=3,\ y(1)=1$。
+特征根为$-1,-5$。设特解$K2^n$，则
+$K(1+3+\frac54)=21$，故$K=4$。
+由$A+B=-1,\ -A-5B=-7$，得
+\[
+\boxed{y(n)=-3(-1)^n+2(-5)^n+4\cdot2^n.}
+\]
+\subq{3} $y(n)+3y(n-1)+2y(n-2)=36n\,u(n-1)$，
+$y(0)=10,\ y(-1)=0$。
+特征根为$-1,-2$，设特解$an+b$，得
+$6an+6b-7a=36n$，即$a=6,\ b=7$。
+先由$n=1$处原方程求得$y(1)=36-30=6$。
+再用$A+B=3,\ A+2B=7$，得到
+\[
+\boxed{y(n)=-(-1)^n+4(-2)^n+6n+7.}
+\]
+\subq{4} $y(n)-2y(n-1)+2y(n-2)=\cos(\pi n/2)u(n)$，
+$y(0)=1,\ y(1)=2$。
+特征根为$1\pm j=\sqrt2e^{\pm j\pi/4}$。
+设特解$M\cos(\pi n/2)+N\sin(\pi n/2)$，代入得
+$-M+2N=1,\ -2M-N=0$，故$M=-1/5,\ N=2/5$。
+利用初始条件得到
+\[
+\boxed{\begin{aligned}
+y(n)={}&(\sqrt2)^n\left[\tfrac65\cos\tfrac{\pi n}{4}
++\tfrac25\sin\tfrac{\pi n}{4}\right]\\
+&-\tfrac15\cos\tfrac{\pi n}{2}+\tfrac25\sin\tfrac{\pi n}{2}.
+\end{aligned}}
+\]
+
+\exerciseentry{4-9}{离散系统响应分解与长期行为}
+已知
+\[
+y(n)+\tfrac32y(n-1)+\tfrac12y(n-2)
+=\left(\tfrac13\right)^nu(n),\quad y(-1)=1,\quad y(-2)=3.
+\]
+特征根为$-1,-1/2$。
+零输入响应设为$A(-1)^n+B(-1/2)^n$，由
+$-A-2B=1,\ A+4B=3$，得
+\[
+\boxed{y_{\zi}(n)=-5(-1)^n+2(-\tfrac12)^n.}
+\]
+零状态特解设为$K(1/3)^n$，代入得$10K=1$。
+由零初始状态，$y_{\zs}(0)=1,\ y_{\zs}(1)=-7/6$，
+解得
+\[
+\boxed{y_{\zs}(n)=\tfrac32(-1)^n-\tfrac35(-\tfrac12)^n
++\tfrac1{10}(\tfrac13)^n.}
+\]
+故
+\[
+\boxed{y(n)=-\tfrac72(-1)^n+\tfrac75(-\tfrac12)^n
++\tfrac1{10}(\tfrac13)^n,\quad n\ge0.}
+\]
+按是否随时间衰减划分，
+\[
+y_{\text{暂态}}=\tfrac75(-\tfrac12)^n+\tfrac1{10}(\tfrac13)^n,\qquad
+y_{\text{稳态}}=-\tfrac72(-1)^n.
+\]
+这里长期保留的是周期为$2$的振荡，响应并不收敛到常数。
+
+\exerciseentry{4-10}{由传输算子求三种响应}
+已知三个传输算子
+\[
+H_1(E)=\frac{E^2}{E^2+3E+2},\quad
+H_2(E)=\frac{2E}{E^2+3E+2},\quad
+H_3(E)=\frac{3E^2+2E}{E^2+3E+2}.
+\]
+输入均为$x(n)=(1/2)^nu(n)$，起始状态均为$y(-1)=-4,\ y(-2)=3$。
+以$E$为超前算子，将分子分母同除以$E^2$，三个差分方程左端均为
+$y(n)+3y(n-1)+2y(n-2)$，右端依次为$x(n)$、$2x(n-1)$、$3x(n)+2x(n-1)$。
+因此三者的零输入响应相同。由
+$-A-B/2=-4,\ A+B/4=3$，得
+\[
+\boxed{y_{\zi}(n)=2(-1)^n+4(-2)^n,\quad n\ge0.}
+\]
+\subq{1} 特解为$\frac1{15}(1/2)^n$。零状态时由原方程求得
+$y_{\zs,1}(0)=1,\ y_{\zs,1}(1)=-5/2$，进而
+\[
+\boxed{y_{\zs,1}=-\tfrac23(-1)^n+\tfrac85(-2)^n+\tfrac1{15}(\tfrac12)^n,}
+\]
+\[
+\boxed{y_1=\tfrac43(-1)^n+\tfrac{28}{5}(-2)^n+\tfrac1{15}(\tfrac12)^n.}
+\]
+\subq{2} 由$H_2=2E^{-1}H_1$，零状态响应为前一响应延迟一位再乘$2$，得到
+\[
+\boxed{y_{\zs,2}=\tfrac43(-1)^n-\tfrac85(-2)^n+\tfrac4{15}(\tfrac12)^n,}
+\]
+\[
+\boxed{y_2=\tfrac{10}{3}(-1)^n+\tfrac{12}{5}(-2)^n+\tfrac4{15}(\tfrac12)^n.}
+\]
+\subq{3} 由$H_3=3H_1+H_2$，$y_{\zs,3}=3y_{\zs,1}+y_{\zs,2}$，所以
+\[
+\boxed{y_{\zs,3}=-\tfrac23(-1)^n+\tfrac{16}{5}(-2)^n+\tfrac7{15}(\tfrac12)^n,}
+\]
+\[
+\boxed{y_3=\tfrac43(-1)^n+\tfrac{36}{5}(-2)^n+\tfrac7{15}(\tfrac12)^n.}
+\]
+
+\exerciseentry{4-11}{用奇异项与跳变量法求冲激、阶跃响应}
+冲激响应$h(t)$是输入$\delta(t)$时的零状态响应；阶跃响应为
+\[
+\boxed{g(t)=h*u=\int_{-\infty}^{t}h(\tau)\,\dd\tau.}
+\]
+本题全部采用时域方法，不使用拉普拉斯变换。
+对普通函数$q(t)$，
+\[
+(qu)'=q'u+q(0)\delta,\qquad
+(qu)''=q''u+q'(0)\delta+q(0)\delta'.
+\]
+若输出本身含冲激，应先分离冲激，再对普通函数部分求跳变量；
+不能把冲激当成有限跳变。
+
+\subq{1} $y'+3y=x$。
+令$x=\delta$，得$h'+3h=\delta$。
+原点附近积分给出$\Delta h=1$；因初始静止，$h(0_+)=1$。
+对$t>0$解$h'+3h=0$，因此
+\[
+\boxed{h(t)=e^{-3t}u(t),\qquad
+g(t)=\tfrac13(1-e^{-3t})u(t).}
+\]
+
+\subq{2} $y'+5y=x'+2x$。
+令$x=\delta$，则
+\[
+h'+5h=\delta'+2\delta.
+\]
+右端有$\delta'$，而普通函数跳变的一阶导数只能产生$\delta$，
+所以$h$本身必须含冲激。设
+\[
+h=A\delta+r,
+\]
+其中$r$不含冲激，但允许有跳变。代入得
+\[
+A\delta'+r'+5A\delta+5r=\delta'+2\delta.
+\]
+比较$\delta'$系数得$A=1$，剩下
+\[
+r'+5r=-3\delta.
+\]
+在$(-\varepsilon,\varepsilon)$上积分：
+\[
+r(\varepsilon)-r(-\varepsilon)+5\int_{-\varepsilon}^{\varepsilon}r(t)\,\dd t=-3.
+\]
+令$\varepsilon\to0^+$，普通函数积分项趋于零，故
+\[
+\Delta r=-3,\qquad r(0_-)=0
+\quad\Longrightarrow\quad r(0_+)=-3.
+\]
+对$t>0$，$r'+5r=0$，所以$r=-3e^{-5t}$。
+加回冲激项得到
+\[
+\boxed{h(t)=\delta(t)-3e^{-5t}u(t).}
+\]
+积分时，$\delta$的积分贡献为$u(t)$，故
+\[
+\boxed{g(t)=\left(\tfrac25+\tfrac35e^{-5t}\right)u(t).}
+\]
+
+\subq{3} $y''+2y'+y=x'$。
+令$x=\delta$，得$h''+2h'+h=\delta'$。
+本题$h$不含冲激，匹配奇异项
+\[
+\Delta h\,\delta'+(\Delta h'+2\Delta h)\delta=\delta'
+\]
+得
+\[
+h(0_+)=1,\qquad h'(0_+)=-2.
+\]
+对$t>0$，特征根$-1$为二重根，设$h=(A+Bt)e^{-t}$。
+由$A=1,\ B-A=-2$，得到
+\[
+\boxed{h(t)=(1-t)e^{-t}u(t),\qquad g(t)=te^{-t}u(t).}
+\]
+
+\subq{4} $y''+6y'+5y=x''+x$。
+令$x=\delta$，得
+\[
+h''+6h'+5h=\delta''+\delta.
+\]
+设$h=A\delta+r$。比较最高阶$\delta''$得$A=1$，因而
+\[
+r''+6r'+5r=-6\delta'-4\delta.
+\]
+对不含冲激的$r$匹配奇异项：
+\[
+\Delta r=-6,\qquad\Delta r'+6\Delta r=-4.
+\]
+初始静止给出$r(0_+)=-6,\ r'(0_+)=32$。
+对$t>0$，设$r=Be^{-t}+Ce^{-5t}$，则
+\[
+B+C=-6,\qquad -B-5C=32,
+\]
+即$B=1/2,\ C=-13/2$。所以
+\[
+\boxed{h(t)=\delta(t)+\left(\tfrac12e^{-t}-\tfrac{13}{2}e^{-5t}\right)u(t),}
+\]
+\[
+\boxed{g(t)=\left(\tfrac15-\tfrac12e^{-t}+\tfrac{13}{10}e^{-5t}\right)u(t).}
+\]
+（2）、（4）的冲激响应都含单位冲激，相应阶跃响应在原点都有幅度为$1$的跳变。
+
+\exerciseentry{4-12}{由三角形零状态响应求冲激响应}
+已知输入$x=e^{-3t}u(t)$，输出为峰值$1$、峰值时刻$1/2$、
+支撑区间$[0,1]$的三角波：
+\[
+y_{\zs}(t)=
+\begin{cases}
+2t,&0<t<1/2,\\
+2-2t,&1/2<t<1,\\
+0,&t<0\ \text{或}\ t>1.
+\end{cases}
+\]
+由于$x'+3x=\delta$，又$y_{\zs}=h*x$，因此
+\[
+y_{\zs}'+3y_{\zs}=h*(x'+3x)=h.
+\]
+从而
+\[
+\boxed{h(t)=
+\begin{cases}
+0,&t<0,\\
+2+6t,&0<t<1/2,\\
+4-6t,&1/2<t<1,\\
+0,&t>1.
+\end{cases}}
+\]
+\begin{center}
+\includegraphics[width=.95\linewidth]{images/4-12-impulse-response.png}
+\end{center}
+单侧极限为$h(0_-)=0,\ h(0_+)=2$；
+$h(1/2_-)=5,\ h(1/2_+)=1$；
+$h(1_-)=-2,\ h(1_+)=0$。
+输出$y_{\zs}$连续，故其一阶导数不含冲激；$h$只有有限跳变，没有冲激项。
+
+\exerciseentry{4-13}{单位样值响应}
+\subq{1} $y(n)=x(n-1)$。令$x(n)=\delta(n)$，直接得
+\[
+\boxed{h(n)=\delta(n-1).}
+\]
+\subq{2} $y(n)+3y(n-1)+2y(n-2)=3x(n)+2x(n-1)$。
+令$x=\delta$并取初始静止，得到$h(0)=3,\ h(1)=-7$。
+对$n\ge2$，$h$满足齐次方程，特征根为$-1,-2$，设
+$h(n)=A(-1)^n+B(-2)^n$。由$A+B=3,\ -A-2B=-7$，得
+\[
+\boxed{h(n)=[-(-1)^n+4(-2)^n]u(n).}
+\]
+
+\exerciseentry{4-14}{连续时间复合系统}
+已知$h_1(t)=\delta(t)$、$h_2(t)=2u(t)$、$h_3(t)=e^{-3t}u(t)$。
+并联的冲激响应相加，串联的冲激响应卷积。
+\subq{a} $h_1,h_3$并联后与$h_2$串联：
+\[
+h_a=(h_1+h_3)*h_2
+=2u(t)+\tfrac23(1-e^{-3t})u(t),
+\]
+\[
+\boxed{h_a(t)=\left(\tfrac83-\tfrac23e^{-3t}\right)u(t).}
+\]
+\subq{b} $h_1,h_3$串联后与$h_2$并联：
+\[
+\boxed{h_b=h_1*h_3+h_2=(e^{-3t}+2)u(t).}
+\]
+
+\exerciseentry{4-15}{由阶跃响应与完全响应求起始状态}
+已知一阶因果系统的阶跃响应
+$g(t)=(2-2e^{-3t})u(t)$。输入$x=e^{-2t}u(t)$时，
+完全响应为$y=(6e^{-2t}+e^{-3t})u(t)$。
+由于$2-2e^{-3t}$在原点为零，
+\[
+h(t)=g'(t)=6e^{-3t}u(t).
+\]
+因此
+\[
+y_{\zs}(t)=6\left[\int_0^t e^{-3(t-\tau)}e^{-2\tau}\,\dd\tau\right]u(t),
+\]
+\[
+\boxed{y_{\zs}=6(e^{-2t}-e^{-3t})u(t),\qquad y_{\zi}=7e^{-3t}u(t).}
+\]
+由$h'+3h=6\delta$可知输入输出满足$y'+3y=6x$。
+输入不含冲激，$y$在原点连续，故
+\[
+\boxed{y(0_-)=y(0_+)=7.}
+\]
+本题给出的完全响应及零输入响应后的$u(t)$只表示$t\ge0$的响应部分。
+
+\exerciseentry{4-16}{用定义式计算连续卷积}
+\[
+(f*g)(t)=\int_{-\infty}^{\infty}f(\tau)g(t-\tau)\,\dd\tau.
+\]
+对本题因果信号，$t<0$时结果为零；$t\ge0$时积分区间为$[0,t]$。
+\subq{1}
+\[
+e^{-2t}u(t)*u(t)=\left[\int_0^t e^{-2\tau}\,\dd\tau\right]u(t)
+=\boxed{\tfrac12(1-e^{-2t})u(t).}
+\]
+\subq{2}
+\[
+e^{-t}u(t)*e^{-t}u(t)
+=\left[\int_0^t e^{-\tau}e^{-(t-\tau)}\,\dd\tau\right]u(t)
+=\boxed{te^{-t}u(t).}
+\]
+\subq{3}
+\[
+\sin2t\,u(t)*e^{-t}u(t)
+=e^{-t}\left[\int_0^t e^\tau\sin2\tau\,\dd\tau\right]u(t).
+\]
+利用$\int e^\tau\sin2\tau\,\dd\tau
+=\frac15e^\tau(\sin2\tau-2\cos2\tau)$，得到
+\[
+\boxed{\tfrac15(\sin2t-2\cos2t+2e^{-t})u(t).}
+\]
+
+\exerciseentry{4-17}{图解法计算连续卷积}
+已知$f_1=e^{-2t}u(t)$、$f_2=u(t)$，求$f=f_1*f_2$。
+固定$f_1(\tau)$，将$f_2(\tau)$反折、平移为$f_2(t-\tau)=u(t-\tau)$。
+前者在$\tau\ge0$时非零，后者在$\tau\le t$时为$1$。
+\begin{center}
+\includegraphics[width=.95\linewidth]{images/4-17-convolution.png}
+\end{center}
+$t<0$时无重叠；$t\ge0$时重叠区间为$[0,t]$，卷积为阴影面积。因此
+\[
+\boxed{f(t)=\left[\int_0^t e^{-2\tau}\,\dd\tau\right]u(t)
+=\tfrac12(1-e^{-2t})u(t).}
+\]
+
+\exerciseentry{4-18}{利用连续卷积性质}
+使用积分、时移、线性与微分性质。
+\subq{1}
+\[
+\boxed{u(t)*u(t)=tu(t).}
+\]
+\subq{2}
+\[
+\boxed{e^{-t}u(t)*u(t)=(1-e^{-t})u(t).}
+\]
+\subq{3} 将（2）的结果分别延迟$2$、$4$并按系数相加：
+\[
+\boxed{\begin{aligned}
+e^{-t}u(t)*[u(t-2)+2u(t-4)]
+={}&(1-e^{-(t-2)})u(t-2)\\
+&+2(1-e^{-(t-4)})u(t-4).
+\end{aligned}}
+\]
+\subq{4}
+\[
+[e^{-t}u(t)*u(t)]'=e^{-t}u(t)*\delta(t)
+=\boxed{e^{-t}u(t).}
+\]
+
+\exerciseentry{4-19}{由卷积关系求因果信号}
+\subq{1} $f*u=e^{-3t}u(t)$。
+两边求导，利用$u'=\delta$：
+\[
+\boxed{f(t)=\delta(t)-3e^{-3t}u(t).}
+\]
+右端原函数在原点有单位跳变，因此求导不能漏掉$\delta(t)$。
+\subq{2}
+\[
+f*[u(t)-u(t-2)]
+=(1-e^{-t})u(t)-(1-e^{-(t-2)})u(t-2).
+\]
+由题4-18（2）及其时移结果可识别
+\[
+\boxed{f(t)=e^{-t}u(t).}
+\]
+若有两个因果解，其差$r$满足$r(t)-r(t-2)=0$。
+由负时间$r=0$并逐段递推可得$r\equiv0$，所以因果解唯一。
+
+\exerciseentry{4-20}{输入积分与输出积分的关系}
+已知因果LTI系统对$x_1=e^{-2t}u(t)$的零状态响应为$y_1$；
+对$x_2(t)=\int_{-\infty}^t x_1(\tau)\,\dd\tau$的零状态响应为
+\[
+y_2=-\tfrac12y_1+e^{-t}u(t).
+\]
+因为$x_2=x_1*u$，有$y_2=y_1*u$，即
+\[
+\int_{-\infty}^t y_1(\tau)\,\dd\tau=-\tfrac12y_1(t)+e^{-t}u(t).
+\]
+在$t>0$上求导：
+\[
+y_1'+2y_1=-2e^{-t},
+\]
+故$y_1=Ce^{-2t}-2e^{-t}$。
+原积分关系在$0_+$给出$0=-y_1(0_+)/2+1$，故$y_1(0_+)=2$，
+从而$C=4$。因此
+\[
+\boxed{y_1=(4e^{-2t}-2e^{-t})u(t),\qquad
+y_2=2(e^{-t}-e^{-2t})u(t).}
+\]
+
+\exerciseentry{4-21}{RL电路的冲激响应与电流响应}
+电路为电压源$u_i(t)$串联$6\,\Omega$电阻，再接$3\,\Omega$电阻与$1\,\mathrm H$
+电感的并联支路；输出$i_o(t)$为向下流过电感的电流。动态元件初始无储能。
+设并联支路电压为$v$，则
+\[
+v=L i_o'=i_o',\qquad
+u_i=6\left(i_o+\frac v3\right)+v=6i_o+3i_o'.
+\]
+系统方程为
+\[
+\boxed{i_o'+2i_o=\tfrac13u_i.}
+\]
+\subq{1} 令$u_i=\delta$，原点处积分得$h(0_+)=1/3$；
+$t>0$时$h'+2h=0$。因此
+\[
+\boxed{h(t)=\tfrac13e^{-2t}u(t).}
+\]
+\subq{2} 输入$u_i=e^{-t}u(t)\,\mathrm V$，输出为
+\[
+i_o=h*u_i=\tfrac13\left[\int_0^t e^{-2\tau}e^{-(t-\tau)}\,\dd\tau\right]u(t),
+\]
+\[
+\boxed{i_o(t)=\tfrac13(e^{-t}-e^{-2t})u(t)\ \mathrm A.}
+\]
+
+\exerciseentry{4-22}{证明卷积的尺度变换性质}
+已知$f=f_1*f_2$且$a>0$，证明
+$f(at)=a[f_1(a\,\cdot)*f_2(a\,\cdot)](t)$。
+由定义，令$v=a\tau$，得到
+\begin{align*}
+[f_1(a\,\cdot)*f_2(a\,\cdot)](t)
+&=\int_{-\infty}^{\infty}f_1(a\tau)f_2(at-a\tau)\,\dd\tau\\
+&=\frac1a\int_{-\infty}^{\infty}f_1(v)f_2(at-v)\,\dd v
+=\frac1a f(at).
+\end{align*}
+因此
+\[
+\boxed{f(at)=a[f_1(a\,\cdot)*f_2(a\,\cdot)](t).}
+\]
+$a>0$保证代换后积分上下限方向不变。
+
+\exerciseentry{4-23}{RC开关电路}
+电路中$1\,\mathrm F$电容与$2\,\Omega$电阻并联，其上端经$4\,\Omega$电阻接开关。
+位置1接地，位置2接$8\,\mathrm V$电源正端；电容电压上正下负。
+$t=0_-$时开关位于位置1且电路已达稳态，故
+\[
+u_C(0_-)=u_C(0_+)=0.
+\]
+\subq{1} $t=0$时拨到位置2。
+稳态电容开路，分压给出
+$u_C(\infty)=8\cdot2/(4+2)=8/3\,\mathrm V$。
+将独立电压源置零，电容看到
+\[
+R_{\mathrm{eq}}=4\parallel2=\tfrac43\,\Omega,\qquad
+\tau=R_{\mathrm{eq}}C=\tfrac43\,\mathrm s.
+\]
+由一阶电路响应公式，
+\[
+\boxed{u_C(t)=\tfrac83(1-e^{-3t/4})\ \mathrm V,\qquad t>0.}
+\]
+\subq{2} $t=2$时拨回位置1。
+电容电压连续：
+$u_C(2_+)=u_C(2_-)=\frac83(1-e^{-3/2})$。
+拨回后通过$4\,\Omega$与$2\,\Omega$并联电阻放电，时间常数不变。因此
+\[
+\boxed{u_C(t)=
+\begin{cases}
+\frac83(1-e^{-3t/4}),&0<t<2,\\[1mm]
+\frac83(1-e^{-3/2})e^{-3(t-2)/4},&t\ge2,
+\end{cases}\quad\mathrm V.}
+\]
+等价的阶跃表示为
+\[
+u_C(t)=\tfrac83(1-e^{-3t/4})u(t)
+-\tfrac83(1-e^{-3(t-2)/4})u(t-2)\quad\mathrm V.
+\]
+
+\exerciseentry{4-24}{含卷积项的系统冲激响应}
+已知因果LTI系统满足
+\[
+y'+3y=x*f+2x,\qquad f(t)=e^{-2t}u(t).
+\]
+令$x=\delta$，输出为$h$，有
+\[
+h'+3h=e^{-2t}u(t)+2\delta(t).
+\]
+原点处匹配冲激得$h(0_+)=2$。对$t>0$，
+$h'+3h=e^{-2t}$，故$h=Ce^{-3t}+e^{-2t}$。
+由$C+1=2$，得到
+\[
+\boxed{h(t)=(e^{-3t}+e^{-2t})u(t).}
+\]
+
+\exerciseentry{4-25}{离散时间复合系统}
+已知$h_1(n)=u(n)$、$h_2(n)=\delta(n-2)$。
+\subq{a} 两系统串联，故
+\[
+\boxed{h_a=h_1*h_2=u(n-2).}
+\]
+\subq{b} 输入先经过$h_1$，再分为直接支路与经过$h_2$的支路，二者相加：
+\[
+\boxed{h_b=h_1+h_1*h_2=u(n)+u(n-2).}
+\]
+
+\exerciseentry{4-26}{用定义式计算卷积和}
+定义为
+\[
+(f*g)(n)=\sum_{k=-\infty}^{\infty}f(k)g(n-k).
+\]
+\subq{1} $u(n)*u(n)$。
+非零项满足$0\le k\le n$，共$n+1$项，因此
+\[
+\boxed{u(n)*u(n)=(n+1)u(n).}
+\]
+\subq{2} $2^nu(n)*3^nu(n)$。
+对$n\ge0$，
+\[
+\sum_{k=0}^n2^k3^{n-k}
+=3^n\sum_{k=0}^n(2/3)^k
+=3^n\frac{1-(2/3)^{n+1}}{1-2/3}.
+\]
+所以
+\[
+\boxed{2^nu(n)*3^nu(n)=(3^{n+1}-2^{n+1})u(n).}
+\]
+\subq{3} $(1/2)^nu(n)*\delta(n-1)$。
+卷积和中$\delta(n-k-1)$仅在$k=n-1$时为$1$，因此
+\[
+\boxed{(1/2)^nu(n)*\delta(n-1)=(1/2)^{n-1}u(n-1).}
+\]
+\subq{4} $u(n)*[u(n)-u(n-4)]$。
+矩形序列$w(n)=u(n)-u(n-4)$仅在$n=0,1,2,3$时为$1$。
+求和非零项要求$k\ge0$且$n-3\le k\le n$，所以
+\[
+\boxed{y(n)=
+\begin{cases}
+0,&n<0,\\
+n+1,&0\le n\le3,\\
+4,&n\ge4.
+\end{cases}}
+\]
+也可写为
+\[
+\boxed{y(n)=(n+1)u(n)-(n-3)u(n-4).}
+\]
+
+\exerciseentry{4-27}{图解法计算卷积和与波形}
+求$u(n)*[u(n)-u(n-4)]$。
+固定$u(k)$，将矩形序列反折、平移为$w(n-k)$；
+它在$n-3\le k\le n$这四个整数位置取值为$1$。
+与$u(k)$相乘只保留$k\ge0$的部分，卷积值就是重叠的样点数。
+\begin{center}
+\begin{tabular}{clc}
+\toprule $n$ & 矩形序列的位置 & 重叠点数\\ \midrule
+$n<0$ & 全在负序号 & $0$\\
+$0$ & $-3,-2,-1,0$ & $1$\\
+$1$ & $-2,-1,0,1$ & $2$\\
+$2$ & $-1,0,1,2$ & $3$\\
+$n\ge3$ & $n-3,n-2,n-1,n$ & $4$\\ \bottomrule
+\end{tabular}
+\end{center}
+\[
+\boxed{y(n)=(n+1)u(n)-(n-3)u(n-4).}
+\]
+\begin{center}
+\includegraphics[width=.95\linewidth]{images/4-27-discrete-convolution.png}
+\end{center}
+
+\exerciseentry{4-28}{利用卷积和的性质}
+\subq{1} 由线性及时移性质，
+\[
+u(n)*[u(n)-u(n-4)]
+=u(n)*u(n)-u(n)*u(n-4),
+\]
+\[
+\boxed{u(n)*[u(n)-u(n-4)]=(n+1)u(n)-(n-3)u(n-4).}
+\]
+\subq{2} 由$f(n)*\delta(n-n_0)=f(n-n_0)$，
+\[
+\boxed{(1/2)^nu(n)*\delta(n-1)=(1/2)^{n-1}u(n-1).}
+\]
+
+\exerciseentry{4-29}{指数序列的时移与幅度系数}
+已知$2^nu(n)*3^nu(n)=(3^{n+1}-2^{n+1})u(n)$，
+求$2^nu(n)*3^nu(n-2)$。
+注意
+\[
+3^nu(n-2)=9\cdot3^{n-2}u(n-2).
+\]
+它是$3^nu(n)$延迟两位后再乘$9$，故
+\[
+\boxed{2^nu(n)*3^nu(n-2)=9(3^{n-1}-2^{n-1})u(n-2).}
+\]
+只将阶跃因子延迟，不等于将整个指数序列延迟，不能漏掉系数$9$。
+
+\exerciseentry{4-30}{竖式乘法计算卷积和}
+以下按题中序列下标表示首项的序号。
+\subq{1} $\{1,-2,3,4\}_{-2}*\{-5,0,2\}_3$。
+各行按移位后的位置对齐：
+\[
+\begin{array}{c|rrrrrr}
+n&1&2&3&4&5&6\\ \hline
+-5\text{对应行}&-5&10&-15&-20&0&0\\
+0\text{对应行}&0&0&0&0&0&0\\
+2\text{对应行}&0&0&2&-4&6&8\\ \hline
+\text{相加}&-5&10&-13&-24&6&8
+\end{array}
+\]
+首项序号为$-2+3=1$，故
+\[
+\boxed{\{-5,10,-13,-24,6,8\}_1.}
+\]
+\subq{2}
+$[\delta(n+1)+2\delta(n-1)]*[2\delta(n)-\delta(n-1)+\delta(n-2)]$。
+对应$\{1,0,2\}_{-1}*\{2,-1,1\}_0$，竖式为
+\[
+\begin{array}{c|rrrrr}
+n&-1&0&1&2&3\\ \hline
+\text{第一行}&2&-1&1&0&0\\
+\text{第二行}&0&0&4&-2&2\\ \hline
+\text{相加}&2&-1&5&-2&2
+\end{array}
+\]
+所以
+\[
+\boxed{2\delta(n+1)-\delta(n)+5\delta(n-1)-2\delta(n-2)+2\delta(n-3).}
+\]
+\subq{3}
+$2^n[u(n)-u(n-3)]*[u(n)-u(n-2)]$。
+对应$\{1,2,4\}_0*\{1,1\}_0$，有
+\[
+\begin{array}{c|rrrr}
+n&0&1&2&3\\ \hline
+\text{第一行}&1&2&4&0\\
+\text{第二行}&0&1&2&4\\ \hline
+\text{相加}&1&3&6&4
+\end{array}
+\]
+所以
+\[
+\boxed{\{1,3,6,4\}_0
+\quad\text{或}\quad
+\delta(n)+3\delta(n-1)+6\delta(n-2)+4\delta(n-3).}
+\]
+
+\exerciseentry{4-31}{单位样值响应与零状态响应}
+系统方程为
+\[
+y(n)+0.2y(n-1)=x(n)+x(n-1).
+\]
+\subq{1} 令$x(n)=\delta(n)$，取初始静止，则
+\[
+h(n)+0.2h(n-1)=\delta(n)+\delta(n-1).
+\]
+依次得到$h(0)=1,\ h(1)=0.8$；
+对$n\ge2$，有$h(n)=-0.2h(n-1)$。因此
+\[
+\boxed{h(n)=\delta(n)+0.8(-0.2)^{n-1}u(n-1).}
+\]
+\subq{2} 输入$x(n)=(0.5)^nu(n)$。
+由卷积和，对$n\ge0$，
+\[
+y_{\zs}(n)=(0.5)^n+0.8\sum_{k=1}^n(-0.2)^{k-1}(0.5)^{n-k}.
+\]
+等比求和给出
+\[
+\sum_{k=1}^n(-0.2)^{k-1}(0.5)^{n-k}
+=\frac{(0.5)^n-(-0.2)^n}{0.7},
+\]
+因此
+\[
+\boxed{y_{\zs}(n)=\left[\tfrac{15}{7}(0.5)^n-\tfrac87(-0.2)^n\right]u(n).}
+\]
+\clearpage
+\endgroup

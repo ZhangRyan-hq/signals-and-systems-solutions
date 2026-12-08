@@ -1,0 +1,524 @@
+% Adapted layout from 第七章习题解答/main.tex; solution text preserved.
+\begingroup
+\chapter{离散时间系统的 \texorpdfstring{$z$}{z} 域分析}
+本文覆盖题7-1至7-16，给出变换与反变换、收敛域、卷积和、响应分解、系统函数及零极点图。
+\paragraph{符号与变换约定}
+$u(n)=1\ (n\ge0)$，$u(n)=0\ (n<0)$；$\delta(n)$为单位样值序列。
+双边$z$变换定义为
+\[
+F(z)=\sum_{n=-\infty}^{\infty}f(n)z^{-n}.
+\]
+同一有理式配以不同收敛域（ROC），可以对应不同序列。常用变换对为
+\[
+a^nu(n)\longleftrightarrow\frac{z}{z-a},\quad |z|>|a|;
+\qquad -a^nu(-n-1)\longleftrightarrow\frac{z}{z-a},\quad |z|<|a|.
+\]
+计算非零初始状态响应时，使用单边变换$Y_+(z)=\sum_{n=0}^\infty y(n)z^{-n}$：
+\[
+\mathcal Z_+\{y(n-1)\}=z^{-1}Y_+(z)+y(-1),
+\]
+\[
+\mathcal Z_+\{y(n-2)\}=z^{-2}Y_+(z)+z^{-1}y(-1)+y(-2).
+\]
+为简化书写，下文单边变换也记作$Y(z)$，并经常令$q=z^{-1}$。
+\paragraph{因果性、初始状态与稳定性}
+由差分方程按时间向前递推求系统响应时，采用因果实现。题7-10未指定ROC，先给出因果答案，再列出其余可能性。
+系统函数、单位样值响应与单位阶跃响应均按\textbf{零状态}定义；题7-7另列给定初始状态下的完全响应，避免混淆。
+零输入响应与完全响应中乘以$u(n)$，仅表示列出$n\ge0$部分，不改变题设的负时刻初始值。
+对于因果有理系统，BIBO稳定要求约去公因子后的全部极点严格位于单位圆内。
+\paragraph{初值与终值}
+因果序列满足$f(0)=\lim_{z\to\infty}F(z)$。
+终值公式$f(\infty)=\lim_{z\to1}(1-z^{-1})F(z)$的使用，需要先检查$(1-z^{-1})F(z)$的极点均严格位于单位圆内。
+\clearpage
+\exerciseentry{7-1}{离散信号的变换与收敛域}
+\subq{1}$f(n)=\delta(n-2)$。
+由定义只保留$n=2$一项：
+\[
+\boxed{F(z)=z^{-2},\qquad\mathrm{ROC}:\ z\ne0.}
+\]
+\subq{2}$f(n)=a^{-n}u(n)$，其中$a\ne0$。
+\[
+F(z)=\sum_{n=0}^{\infty}(a^{-1}z^{-1})^n
+=\boxed{\frac1{1-a^{-1}z^{-1}}=\frac z{z-a^{-1}},\quad |z|>\frac1{|a|}.}
+\]
+\subq{3}$f(n)=(1/3)^{n-1}u(n-1)$。
+这是$(1/3)^nu(n)$延迟一个样值，故
+\[
+F(z)=z^{-1}\frac z{z-1/3}
+=\boxed{\frac1{z-1/3},\quad |z|>\frac13.}
+\]
+\subq{4}$f(n)=(1/2)^nu(-n-1)+(1/4)^nu(n)$。
+左边序列的ROC为$|z|<1/2$，右边序列的ROC为$|z|>1/4$，取交集得
+\[
+\boxed{F(z)=-\frac z{z-1/2}+\frac z{z-1/4},\qquad\frac14<|z|<\frac12.}
+\]
+
+\exerciseentry{7-2}{按指定收敛域作部分分式反变换}
+\subq{1}$F(z)=4/(2z+3)$，$|z|>3/2$。
+\[
+F(z)=\frac2{z+3/2}=2z^{-1}\frac z{z+3/2},
+\qquad\boxed{f(n)=2\left(-\frac32\right)^{n-1}u(n-1).}
+\]
+分子没有$z$，应注意一个样值的延迟。
+\subq{2}$F(z)=4z/(2z+3)$，$|z|<3/2$。
+内侧ROC对应左边序列，故
+\[
+\boxed{f(n)=-2\left(-\frac32\right)^nu(-n-1).}
+\]
+\subq{3}$F(z)=z/[(z-1)(z-2)]$，$|z|>2$。
+\[
+F(z)=-\frac z{z-1}+\frac z{z-2},\qquad
+\boxed{f(n)=(2^n-1)u(n).}
+\]
+\subq{4}$F(z)=(3z+2)/[(z-1)(z-2)]$，$|z|<1$。
+\[
+F(z)=-\frac5{z-1}+\frac8{z-2}.
+\]
+利用$\mathcal Z^{-1}\{1/(z-a)\}=-a^{n-1}u(-n)$（内侧ROC），得
+\[
+\boxed{f(n)=(5-4\cdot2^n)u(-n).}
+\]
+这里$f(0)=1$，所以阶跃应为$u(-n)$，不能写成$u(-n-1)$。
+\subq{5}$F(z)=10/[(1-0.5z^{-1})(1-0.25z^{-1})]$，$1/4<|z|<1/2$。
+\[
+F(z)=\frac{20}{1-\frac12z^{-1}}-\frac{10}{1-\frac14z^{-1}}.
+\]
+前项按左边序列反变换，后项按右边序列反变换：
+\[
+\boxed{f(n)=-20\left(\frac12\right)^nu(-n-1)-10\left(\frac14\right)^nu(n).}
+\]
+\subq{6}$F(z)=(3z^2+2)/[(z-1)(z-2)^2]$，$|z|>2$。
+\[
+F(z)=\frac5{z-1}-\frac2{z-2}+\frac{14}{(z-2)^2}.
+\]
+由$\mathcal Z^{-1}\{1/(z-a)^2\}=(n-1)a^{n-2}u(n-2)$，得
+\[
+ f(n)=5u(n-1)-2\cdot2^{n-1}u(n-1)+14(n-1)2^{n-2}u(n-2).
+\]
+也可合写成
+\[
+\boxed{f(n)=\big[5+(7n-9)2^{n-1}\big]u(n-1).}
+\]
+检验：$f(0)=0,f(1)=3,f(2)=15$，与$F(z)=3z^{-1}+15z^{-2}+\cdots$一致。
+
+\exerciseentry{7-3}{利用变换的时域卷积和性质}
+使用$\mathcal Z\{f_1*f_2\}=F_1(z)F_2(z)$。
+\subq{1}$2^nu(n)*3^nu(n)$。
+\[
+Y(z)=\frac z{z-2}\frac z{z-3}
+=-\frac{2z}{z-2}+\frac{3z}{z-3},\qquad |z|>3,
+\]
+\[
+\boxed{y(n)=(3^{n+1}-2^{n+1})u(n).}
+\]
+\subq{2}$2^nu(n)*u(n-1)$。
+\[
+Y(z)=\frac z{z-2}\frac1{z-1}
+=\frac z{z-2}-\frac z{z-1},\qquad |z|>2,
+\]
+\[
+\boxed{y(n)=(2^n-1)u(n-1).}
+\]
+由于括号在$n=0$等于0，此处也可以用$u(n)$。
+\subq{3}$a^nu(n)*\delta(n-1)$。
+\[
+Y(z)=\frac z{z-a}z^{-1}=\frac1{z-a},\qquad
+\boxed{y(n)=a^{n-1}u(n-1).}
+\]
+ROC为$|z|>|a|$。$a=0$时将$0^nu(n)$理解为$\delta(n)$，结果为$\delta(n-1)$。
+\subq{4}$a^nu(n)*nu(n-2)$。
+注意$nu(n-2)=nu(n)-\delta(n-1)$，所以
+\[
+\mathcal Z\{nu(n-2)\}=\frac{z^{-1}}{(1-z^{-1})^2}-z^{-1}
+=\frac{z^{-2}(2-z^{-1})}{(1-z^{-1})^2}.
+\]
+故
+\[
+Y(z)=\frac{z^{-2}(2-z^{-1})}{(1-az^{-1})(1-z^{-1})^2}.
+\]
+当$a\ne1$时，部分分式反变换或有限等比级数求和得到
+\[
+\boxed{y(n)=\frac{n-(n+1)a+(2a-1)a^{n-1}}{(1-a)^2}\,u(n-2).}
+\]
+当$a=1$时，直接求和得
+\[
+\boxed{y(n)=\left[\frac{n(n+1)}2-1\right]u(n-2).}
+\]
+两式均可用$y(n)=\sum_{k=0}^{n-2}a^k(n-k)$（$n\ge2$）检验。
+通常ROC为$|z|>\max\{|a|,1\}$；特殊值$a=1/2$使$1-az^{-1}$约去，ROC仍为$|z|>1$。
+
+\exerciseentry{7-4}{因果序列的初值与终值}
+\subq{1}$F(z)=(z^2+1)/[(z+1/2)(z-1/3)]$。
+\[
+\boxed{f(0)=\lim_{z\to\infty}F(z)=1.}
+\]
+两极点$-1/2,1/3$均在单位圆内，满足终值定理条件，因此
+\[
+\boxed{f(\infty)=\lim_{z\to1}(1-z^{-1})F(z)=0.}
+\]
+\subq{2}$F(z)=(4z^2+z)/[(z-3)(z+0.5)]$。
+\[
+\boxed{f(0)=4.}
+\]
+由于有极点$z=3$，不能直接使用终值定理。展开为
+\[
+F(z)=\frac{26}{7}\frac z{z-3}+\frac27\frac z{z+1/2},
+\qquad
+f(n)=\left[\frac{26}{7}3^n+\frac27\left(-\frac12\right)^n\right]u(n).
+\]
+于是
+\[
+\boxed{f(n)\to+\infty\quad(n\to\infty),\text{不存在有限终值}.}
+\]
+
+\exerciseentry{7-5}{零输入、零状态与完全响应}
+已知
+\[
+y(n)+5y(n-1)+4y(n-2)=x(n),\quad y(-1)=4,\ y(-2)=6,\quad x(n)=2^nu(n).
+\]
+令$q=z^{-1}$，$D(q)=1+5q+4q^2=(1+q)(1+4q)$。作单边变换：
+\[
+Y+5(qY+4)+4(q^2Y+4q+6)=\frac1{1-2q},
+\]
+即$DY=X-44-16q$。
+\subq{1}零输入响应：令输入为零，保留初始状态。
+\[
+Y_{\mathrm{zi}}=\frac{-44-16q}{(1+q)(1+4q)}
+=\frac{28/3}{1+q}-\frac{160/3}{1+4q}.
+\]
+\[
+\boxed{y_{\mathrm{zi}}(n)=\left[\frac{28}{3}(-1)^n-\frac{160}{3}(-4)^n\right]u(n).}
+\]
+\subq{2}零状态响应：初始状态置零。
+\[
+Y_{\mathrm{zs}}=\frac1{(1-2q)(1+q)(1+4q)}
+=\frac{-1/9}{1+q}+\frac{8/9}{1+4q}+\frac{2/9}{1-2q}.
+\]
+\[
+\boxed{y_{\mathrm{zs}}(n)=\left[-\frac19(-1)^n+\frac89(-4)^n+\frac29\,2^n\right]u(n).}
+\]
+\subq{3}完全响应为两者相加：
+\[
+\boxed{y(n)=\left[\frac{83}{9}(-1)^n-\frac{472}{9}(-4)^n+\frac29\,2^n\right]u(n).}
+\]
+校验$n=0$：差分方程给出$y(0)=1-5\times4-4\times6=-43$，与结果一致。
+三种响应的因果延拓变换的ROC均为$|z|>4$。
+
+\exerciseentry{7-6}{完全响应及稳态、暂态分解}
+已知
+\[
+y(n)+0.1y(n-1)-0.02y(n-2)=10u(n),\quad y(-1)=4,\ y(-2)=6.
+\]
+令$q=z^{-1}$，有
+\[
+(1+0.1q-0.02q^2)Y=\frac{10}{1-q}-0.28+0.08q.
+\]
+分母分解为$(1-0.1q)(1+0.2q)$。部分分式展开得
+\[
+Y=\frac{250/27}{1-q}-\frac{133/675}{1-0.1q}+\frac{148/225}{1+0.2q}.
+\]
+因此完全响应为
+\[
+\boxed{y(n)=\left[\frac{250}{27}-\frac{133}{675}\left(\frac1{10}\right)^n
++\frac{148}{225}\left(-\frac15\right)^n\right]u(n).}
+\]
+两个指数项均随$n\to\infty$衰减，所以
+\[
+\boxed{y_{\mathrm{ss}}(n)=\frac{250}{27}u(n),}
+\qquad
+\boxed{y_{\mathrm{tr}}(n)=\left[-\frac{133}{675}(0.1)^n+\frac{148}{225}(-0.2)^n\right]u(n).}
+\]
+稳态也可由常数特解验证：$(1+0.1-0.02)K=10$，即$K=250/27$。
+递推得$y(0)=9.72,y(1)=9.108$，均与上式一致。
+
+\exerciseentry{7-7}{系统函数、单位样值与阶跃响应}
+题设为
+\[
+2y(n)+y(n-1)-y(n-2)=4x(n)+x(n-1),\quad y(-1)=2,\ y(-2)=1.
+\]
+\textbf{定义说明：}系统函数、单位样值响应与单位阶跃响应不随初始状态改变，按零状态求解。
+题中额外给出的初始状态用于求相应的完全响应，下面一并列出。
+\subq{1}系统函数。
+\[
+\boxed{H(z)=\frac{4+z^{-1}}{2+z^{-1}-z^{-2}}
+=\frac{4z^2+z}{(2z-1)(z+1)},\quad |z|>1.}
+\]
+\subq{2}单位样值响应。
+令$q=z^{-1}$，
+\[
+H(z)=\frac1{1-\frac12q}+\frac1{1+q},
+\qquad\boxed{h(n)=\left[\left(\frac12\right)^n+(-1)^n\right]u(n).}
+\]
+\subq{3}单位阶跃响应。
+\[
+G(z)=\frac{H(z)}{1-q}
+=\frac{5/2}{1-q}-\frac1{1-\frac12q}+\frac{1/2}{1+q}.
+\]
+\[
+\boxed{g(n)=\left[\frac52-\left(\frac12\right)^n+\frac12(-1)^n\right]u(n).}
+\]
+\subq{补充}保留题给初始状态时的响应。
+对因果输入$x(-1)=0$，单边变换给出
+\[
+(2+q-q^2)Y=(4+q)X-1+2q,
+\qquad
+Y_{\mathrm{zi}}=\frac{-1+2q}{2+q-q^2}
+=\frac{1/2}{1-\frac12q}-\frac1{1+q}.
+\]
+故
+\[
+y_{\mathrm{zi}}(n)=\left[\frac12\left(\frac12\right)^n-(-1)^n\right]u(n).
+\]
+输入为$\delta(n)$、$u(n)$时的完全响应分别为
+\[
+\boxed{y_{\delta,\mathrm{full}}(n)=y_{\mathrm{zi}}(n)+h(n)=\frac32\left(\frac12\right)^nu(n),}
+\]
+\[
+\boxed{y_{u,\mathrm{full}}(n)=y_{\mathrm{zi}}(n)+g(n)
+=\left[\frac52-\frac12\left(\frac12\right)^n-\frac12(-1)^n\right]u(n).}
+\]
+
+\exerciseentry{7-8}{由完全响应反求因果输入}
+已知
+\[
+y(n)-1.5y(n-1)+0.5y(n-2)=x(n)-2x(n-1),
+\]
+$y(-1)=0,y(-2)=-2$，且$y(n)=[4-2(0.5)^n]u(n)$表示$n\ge0$的完全响应。
+令$q=z^{-1}$，$D=(1-q)(1-\frac12q)$。因输入因果，$x(-1)=0$，所以
+\[
+DY-1=(1-2q)X.
+\]
+已知输出的单边变换为
+\[
+Y=\frac4{1-q}-\frac2{1-\frac12q}=\frac2D.
+\]
+代入后$(1-2q)X=2-1=1$，因此
+\[
+\boxed{X(z)=\frac1{1-2z^{-1}},\qquad x(n)=2^nu(n).}
+\]
+检验$n=0$：$2+0.5(-2)=1=x(0)$。
+
+\exerciseentry{7-9}{由阶跃响应求另一输入的零状态响应}
+已知单位阶跃响应$g(n)=[(0.5)^n-(-0.5)^n]u(n)$。
+令$q=z^{-1}$，
+\[
+G(z)=\frac1{1-\frac12q}-\frac1{1+\frac12q}
+=\frac q{1-\frac14q^2},\qquad H(z)=(1-q)G(z).
+\]
+输入$x(n)=(0.5)^nu(n)$，$X=1/(1-\frac12q)$，于是
+\[
+Y_{\mathrm{zs}}=\frac{q(1-q)}{(1-\frac12q)^2(1+\frac12q)}
+=\frac{5/2}{1-\frac12q}-\frac1{(1-\frac12q)^2}-\frac{3/2}{1+\frac12q}.
+\]
+利用$(1-aq)^{-2}\longleftrightarrow(n+1)a^nu(n)$，得到
+\[
+\boxed{y_{\mathrm{zs}}(n)=\left[\left(\frac32-n\right)\left(\frac12\right)^n
+-\frac32\left(-\frac12\right)^n\right]u(n).}
+\]
+其ROC为$|z|>1/2$，初始两个样值为$y_{\mathrm{zs}}(0)=0,y_{\mathrm{zs}}(1)=1$。
+
+\exerciseentry{7-10}{系统函数的反变换与差分方程}
+已知$H(z)=z/(z^2+3z+2)=z/[(z+1)(z+2)]$。
+\subq{1}单位样值响应。
+\[
+H(z)=\frac z{z+1}-\frac z{z+2}.
+\]
+按通常的因果实现，ROC为$|z|>2$，故
+\[
+\boxed{h(n)=[(-1)^n-(-2)^n]u(n).}
+\]
+严格地说，题目没有明确因果性或ROC，仅有有理式不能唯一确定$h$。其余两种可能为
+\[
+\begin{array}{ll}
+|z|<1:&h(n)=[-(-1)^n+(-2)^n]u(-n-1),\\[3pt]
+1<|z|<2:&h(n)=(-1)^nu(n)+(-2)^nu(-n-1).
+\end{array}
+\]
+\subq{2}差分方程。
+把$H$的分子分母同除以$z^2$，得
+\[
+(1+3z^{-1}+2z^{-2})Y=z^{-1}X,
+\]
+因此
+\[
+\boxed{y(n)+3y(n-1)+2y(n-2)=x(n-1).}
+\]
+
+\exerciseentry{7-11}{因果系统的稳定性}
+判断依据：因果有理系统的ROC在最外极点外侧，只有全部极点严格位于单位圆内，ROC才包含单位圆，系统才BIBO稳定。
+\subq{1}$H(z)=(z+2)/(8z^2-2z-3)$。
+\[
+8z^2-2z-3=(4z-3)(2z+1),\qquad p_1=\frac34,\ p_2=-\frac12.
+\]
+两极点模均小于1，且没有约分，故$\boxed{\text{稳定}}$，ROC为$|z|>3/4$。
+\subq{2}$H(z)=(2z-1)/(2z^2+5z+2)$。
+\[
+2z^2+5z+2=(2z+1)(z+2),\qquad p_1=-\frac12,\ p_2=-2.
+\]
+存在单位圆外极点$-2$，故$\boxed{\text{不稳定}}$，ROC为$|z|>2$。
+\subq{3}$H(z)=(1+z^{-1})/(1-z^{-1}+2z^{-2})$。
+\[
+H(z)=\frac{z(z+1)}{z^2-z+2},\qquad p_{1,2}=\frac{1\pm j\sqrt7}{2},\quad |p_{1,2}|=\sqrt2.
+\]
+两个极点均在单位圆外，故$\boxed{\text{不稳定}}$，ROC为$|z|>\sqrt2$。
+\subq{4}$H(z)=2z^{-1}/[(1-0.5z^{-1})(1-0.25z^{-1})]$。
+\[
+H(z)=\frac{2z}{(z-1/2)(z-1/4)},\qquad p_1=\frac12,\ p_2=\frac14.
+\]
+两极点均在单位圆内，故$\boxed{\text{稳定}}$，ROC为$|z|>1/2$。
+
+\exerciseentry{7-12}{一阶系统及由输出求输入}
+已知$y(n)-\tfrac13y(n-1)=x(n)$，按因果系统求解。
+\subq{1}系统函数与单位样值响应。
+\[
+\boxed{H(z)=\frac1{1-\frac13z^{-1}}=\frac z{z-1/3},\quad |z|>\frac13,}
+\qquad
+\boxed{h(n)=\left(\frac13\right)^nu(n).}
+\]
+\subq{2}已知零状态响应$y(n)=3[(1/2)^n-(1/3)^n]u(n)$。
+\[
+Y(z)=3\left(\frac1{1-\frac12z^{-1}}-\frac1{1-\frac13z^{-1}}\right).
+\]
+因此
+\[
+X(z)=\frac{Y(z)}{H(z)}=\frac{\frac12z^{-1}}{1-\frac12z^{-1}}
+=\frac{1/2}{z-1/2}.
+\]
+\[
+\boxed{x(n)=\frac12\left(\frac12\right)^{n-1}u(n-1)
+=\left(\frac12\right)^nu(n-1).}
+\]
+输入首项在$n=1$，$x(0)=0$，不可把阶跃改成$u(n)$。
+\Needspace{7cm}
+\subq{3}零极点与稳定性。
+零点为$z=0$，极点为$z=1/3$；极点位于单位圆内，故$\boxed{\text{稳定}}$。
+\begin{center}
+\begin{tikzpicture}[scale=1.9]
+\draw[gray,dashed](0,0)circle(1);
+\draw[->](-1.25,0)--(1.35,0)node[right]{$\operatorname{Re}z$};
+\draw[->](0,-1.15)--(0,1.2)node[above]{$\operatorname{Im}z$};
+\draw[blue!70!black,thick](0,0)circle(.035);
+\node[below left]at(0,0){$0$};
+\draw[red!70!black,thick](.3033,-.03)--(.3633,.03)(.3033,.03)--(.3633,-.03);
+\node[below]at(.3333,-.04){$1/3$};
+\node[below right]at(1,0){$1$};\node[above right]at(.7,.7){$|z|=1$};
+\end{tikzpicture}
+\par\small 蓝色圆圈为零点，红色叉号为极点；虚线为单位圆。
+\end{center}
+
+\exerciseentry{7-13}{二阶系统的系统函数与单位样值响应}
+已知$y(n)-\tfrac34y(n-1)+\tfrac18y(n-2)=x(n)+x(n-1)$，按因果系统求解。
+\subq{1}零状态下作$z$变换，得
+\[
+\boxed{H(z)=\frac{1+z^{-1}}{1-\frac34z^{-1}+\frac18z^{-2}}
+=\frac{z(z+1)}{(z-1/2)(z-1/4)},\quad |z|>\frac12.}
+\]
+\subq{2}部分分式展开为
+\[
+H(z)=\frac6{1-\frac12z^{-1}}-\frac5{1-\frac14z^{-1}},
+\]
+所以
+\[
+\boxed{h(n)=\left[6\left(\frac12\right)^n-5\left(\frac14\right)^n\right]u(n).}
+\]
+\subq{3}零点为$0,-1$，极点为$1/2,1/4$。两极点均在单位圆内，故$\boxed{\text{稳定}}$。
+零点在单位圆上不会破坏BIBO稳定性。
+\begin{center}
+\begin{tikzpicture}[scale=1.9]
+\draw[gray,dashed](0,0)circle(1);
+\draw[->](-1.25,0)--(1.35,0)node[right]{$\operatorname{Re}z$};
+\draw[->](0,-1.15)--(0,1.2)node[above]{$\operatorname{Im}z$};
+\foreach \x in {0,-1}{\draw[blue!70!black,thick](\x,0)circle(.035);}
+\node[below left]at(0,0){$0$};\node[below]at(-1,-.03){$-1$};
+\foreach \x in {.25,.5}{\draw[red!70!black,thick](\x-.03,-.03)--(\x+.03,.03)(\x-.03,.03)--(\x+.03,-.03);}
+\draw[gray](.25,-.05)--(.25,-.25);\node[below]at(.25,-.25){$1/4$};
+\draw[gray](.5,.05)--(.5,.25);\node[above]at(.5,.25){$1/2$};
+\node[below right]at(1,0){$1$};\node[above right]at(.7,.7){$|z|=1$};
+\end{tikzpicture}
+\end{center}
+
+\exerciseentry{7-14}{由前馈框图写出差分方程}
+图中一支路把当前输入乘以$1/2$，另一支路把输入延迟一个样值后乘以$1/2$，二者相加：
+\[
+\boxed{y(n)=\frac12x(n)+\frac12x(n-1).}
+\]
+零状态变换得
+\[
+\boxed{H(z)=\frac12(1+z^{-1})=\frac{z+1}{2z},\qquad z\ne0.}
+\]
+作为检验，$h(n)=\tfrac12\delta(n)+\tfrac12\delta(n-1)$，恰好对应两条前馈支路。
+
+\exerciseentry{7-15}{给定系统函数的因果二阶系统}
+已知
+\[
+H(z)=\frac{z+1}{z^2-\frac56z+\frac16}
+=\frac{z+1}{(z-1/2)(z-1/3)},\qquad |z|>\frac12.
+\]
+\subq{1}分子分母同除以$z^2$，得
+\[
+\boxed{y(n)-\frac56y(n-1)+\frac16y(n-2)=x(n-1)+x(n-2).}
+\]
+\subq{2}展开为
+\[
+H(z)=\frac9{z-1/2}-\frac8{z-1/3},
+\]
+故
+\[
+\boxed{h(n)=\left[9\left(\frac12\right)^{n-1}-8\left(\frac13\right)^{n-1}\right]u(n-1).}
+\]
+其首项为$h(0)=0,h(1)=1$，与差分方程中最早出现$x(n-1)$相符。
+\subq{3}有限零点为$-1$，极点为$1/2,1/3$，均在单位圆内，故$\boxed{\text{稳定}}$。
+\begin{center}
+\begin{tikzpicture}[scale=1.9]
+\draw[gray,dashed](0,0)circle(1);
+\draw[->](-1.25,0)--(1.35,0)node[right]{$\operatorname{Re}z$};
+\draw[->](0,-1.15)--(0,1.2)node[above]{$\operatorname{Im}z$};
+\draw[blue!70!black,thick](-1,0)circle(.035);
+\node[below left]at(0,0){$0$};\node[below]at(-1,-.03){$-1$};
+\foreach \x in {.3333,.5}{\draw[red!70!black,thick](\x-.03,-.03)--(\x+.03,.03)(\x-.03,.03)--(\x+.03,-.03);}
+\draw[gray](.3333,-.05)--(.3333,-.25);\node[below]at(.3333,-.25){$1/3$};
+\draw[gray](.5,.05)--(.5,.25);\node[above]at(.5,.25){$1/2$};
+\node[below right]at(1,0){$1$};\node[above right]at(.7,.7){$|z|=1$};
+\end{tikzpicture}
+\end{center}
+
+\exerciseentry{7-16}{由反馈框图分析系统}
+输入先经过一个单位延迟；输出的一次延迟以$5/6$反馈，二次延迟以$-1/6$反馈。
+\subq{1}由求和节点得到
+\[
+y(n)=x(n-1)+\frac56y(n-1)-\frac16y(n-2),
+\]
+即
+\[
+\boxed{y(n)-\frac56y(n-1)+\frac16y(n-2)=x(n-1).}
+\]
+因此
+\[
+\boxed{H(z)=\frac{z^{-1}}{1-\frac56z^{-1}+\frac16z^{-2}}
+=\frac z{(z-1/2)(z-1/3)},\quad |z|>\frac12.}
+\]
+\subq{2}部分分式展开：
+\[
+H(z)=\frac{6z}{z-1/2}-\frac{6z}{z-1/3},
+\]
+故
+\[
+\boxed{h(n)=6\left[\left(\frac12\right)^n-\left(\frac13\right)^n\right]u(n).}
+\]
+$h(0)=0,h(1)=1$，符合输入支路延迟一个样值的结构。
+\subq{3}零点为$0$，极点为$1/2,1/3$。ROC包含单位圆，故$\boxed{\text{稳定}}$。
+\begin{center}
+\begin{tikzpicture}[scale=1.9]
+\draw[gray,dashed](0,0)circle(1);
+\draw[->](-1.25,0)--(1.35,0)node[right]{$\operatorname{Re}z$};
+\draw[->](0,-1.15)--(0,1.2)node[above]{$\operatorname{Im}z$};
+\draw[blue!70!black,thick](0,0)circle(.035);
+\node[below left]at(0,0){$0$};
+\foreach \x in {.3333,.5}{\draw[red!70!black,thick](\x-.03,-.03)--(\x+.03,.03)(\x-.03,.03)--(\x+.03,-.03);}
+\draw[gray](.3333,-.05)--(.3333,-.25);\node[below]at(.3333,-.25){$1/3$};
+\draw[gray](.5,.05)--(.5,.25);\node[above]at(.5,.25){$1/2$};
+\node[below right]at(1,0){$1$};\node[above right]at(.7,.7){$|z|=1$};
+\end{tikzpicture}
+\end{center}
+\clearpage
+\endgroup
